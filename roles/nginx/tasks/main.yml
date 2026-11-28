@@ -1,0 +1,76 @@
+---
+# Install, configure and validate Nginx
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: "{{ nginx_package_name }}"
+    state: present
+    update_cache: true
+  tags:
+    - install
+
+- name: Ensure Nginx configuration directory exists
+  ansible.builtin.file:
+    path: /etc/nginx
+    state: directory
+    mode: '0755'
+  tags:
+    - directory
+
+- name: Ensure document root exists
+  ansible.builtin.file:
+    path: "{{ nginx_document_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: '0755'
+  tags:
+    - directory
+
+- name: Configure Nginx site using Jinja2 template
+  ansible.builtin.template:
+    src: nginx-site.conf.j2
+    dest: /etc/nginx/sites-available/default
+    mode: '0644'
+  notify: Reload Nginx
+  tags:
+    - config
+
+- name: Deploy customized HTML page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ nginx_document_root }}/index.html"
+    owner: www-data
+    group: www-data
+    mode: '0644'
+  tags:
+    - deploy
+
+- name: Validate configuration and start Nginx
+  tags:
+    - service
+  block:
+    - name: Validate Nginx configuration
+      ansible.builtin.command: nginx -t
+      register: nginx_validation
+      changed_when: false
+
+    - name: Start and enable Nginx
+      ansible.builtin.service:
+        name: "{{ nginx_service_name }}"
+        state: started
+        enabled: true
+
+  rescue:
+    - name: Show validation error
+      ansible.builtin.debug:
+        msg: "Nginx configuration is invalid on {{ inventory_hostname }}: {{ nginx_validation.stderr | default('unknown error') }}"
+
+    - name: Stop the deployment for this server
+      ansible.builtin.fail:
+        msg: "Nginx deployment failed on {{ inventory_hostname }}"
+
+  always:
+    - name: Display validation status
+      ansible.builtin.debug:
+        msg: "Nginx validation finished on {{ inventory_hostname }}"

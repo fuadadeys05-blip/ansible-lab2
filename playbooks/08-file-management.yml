@@ -1,0 +1,44 @@
+---
+# PART 9 - Section 14: File Management (file, copy, lineinfile)
+- name: File Management
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Create application directory
+      ansible.builtin.file:
+        path: /opt/myapp
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Create configuration file
+      ansible.builtin.copy:
+        content: "Application configuration\n"
+        dest: /opt/myapp/config.txt
+        mode: '0644'
+
+    - name: Update configuration
+      ansible.builtin.lineinfile:
+        path: /opt/myapp/config.txt
+        line: "environment=production"
+        create: true
+        mode: '0644'
+
+    - name: Copy static HTML file from the project files/ directory
+      ansible.builtin.copy:
+        src: ../files/index.html  # noqa: no-relative-paths
+        dest: /opt/myapp/index.html
+        mode: '0644'
+
+    - name: Create a temporary file
+      ansible.builtin.copy:
+        content: "temporary\n"
+        dest: /tmp/old-file.txt
+        mode: '0644'
+
+    - name: Delete temporary file
+      ansible.builtin.file:
+        path: /tmp/old-file.txt
+        state: absent

@@ -1,0 +1,67 @@
+---
+# PART 5 - Ansible Variables
+
+# Step 9.1 - Play variables (vars)
+- name: Ansible Variables Lab
+  hosts: webservers
+
+  vars:
+    package_name: nginx
+    directory_name: /opt/devops
+    application_name: MyWebApplication
+
+  tasks:
+    - name: Display package name
+      ansible.builtin.debug:
+        msg: "Package name is {{ package_name }}"
+
+    - name: Display directory
+      ansible.builtin.debug:
+        msg: "Directory is {{ directory_name }}"
+
+    - name: Display application
+      ansible.builtin.debug:
+        msg: "Application is {{ application_name }}"
+
+# Step 9.2 - Group variables (inventory/group_vars/webservers.yml)
+- name: Configure Web Servers
+  hosts: webservers
+
+  tasks:
+    - name: Display configuration
+      ansible.builtin.debug:
+        msg: "Installing {{ nginx_package }} on {{ environment_name }}"
+
+# Variable files (vars_files) and host variables (inventory/host_vars)
+- name: Variable files and host variables
+  hosts: all
+
+  vars_files:
+    - ../vars/app_vars.yml
+
+  tasks:
+    - name: Display value from vars_files
+      ansible.builtin.debug:
+        msg: "{{ app_name }} version {{ app_version }}"
+
+    - name: Display value from host_vars
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} is the {{ server_role }}"
+
+# Step 9.4 - Registered variables and facts
+- name: Registered Variables
+  hosts: webservers
+
+  tasks:
+    - name: Get hostname
+      ansible.builtin.command: hostname
+      register: hostname_output
+      changed_when: false
+
+    - name: Display hostname
+      ansible.builtin.debug:
+        var: hostname_output.stdout
+
+    - name: Display a fact (ansible_facts)
+      ansible.builtin.debug:
+        msg: "OS family is {{ ansible_facts['os_family'] }}"

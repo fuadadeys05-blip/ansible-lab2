@@ -1,0 +1,18 @@
+# Install Ansible Lint
+root@ansible-control:/ansible/lab2# pip install ansible-lint 2>&1 | tail -1
+[notice] To update, run: pip install --upgrade pip
+
+root@ansible-control:/ansible/lab2# ansible-lint --version
+ansible-lint 26.11.0 using ansible-core:2.21.6 ansible-compat:26.11.0 ruamel-yaml:0.19.1
+
+# The vault password file lets ansible-lint run the syntax check on playbooks that use vault/secrets.yml
+# Check a playbook
+root@ansible-control:/ansible/lab2# ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-lint playbooks/site.yml
+
+Passed: 0 failure(s), 0 warning(s) in 16 files processed of 16 encountered. Last profile that met the validation criteria was 'production'.
+
+# Check the whole project
+root@ansible-control:/ansible/lab2# ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-lint
+
+Passed: 0 failure(s), 0 warning(s) in 54 files processed of 91 encountered. Last profile that met the validation criteria was 'production'.
+

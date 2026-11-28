@@ -1,0 +1,7 @@
+# PART 11 - Service management (start, stop, restart)
+ansible-playbook playbooks/09-services.yml
+ansible webservers -m command -a "service nginx status"
+# Containers do not run systemd as PID 1, so systemctl is not available:
+ansible webservers -m command -a "systemctl status nginx"
+# Validate Nginx as recommended by the lab
+ansible webservers -m command -a "nginx -t"

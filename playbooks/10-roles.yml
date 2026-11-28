@@ -1,0 +1,9 @@
+---
+# PART 12 - Step 19.4: Execute roles through a playbook
+- name: Configure Web Servers
+  hosts: webservers
+  become: true
+
+  roles:
+    - common
+    - nginx

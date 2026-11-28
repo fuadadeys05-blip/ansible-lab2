@@ -1,0 +1,154 @@
+# Section 14 - File management
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/08-file-management.yml
+
+PLAY [File Management] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [Create application directory] ********************************************
+changed: [managed-node-1]
+changed: [managed-node-3]
+changed: [managed-node-2]
+
+TASK [Create configuration file] ***********************************************
+changed: [managed-node-3]
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+TASK [Update configuration] ****************************************************
+changed: [managed-node-1]
+changed: [managed-node-2]
+changed: [managed-node-3]
+
+TASK [Copy static HTML file from the project files/ directory] *****************
+changed: [managed-node-1]
+changed: [managed-node-2]
+changed: [managed-node-3]
+
+TASK [Create a temporary file] *************************************************
+changed: [managed-node-3]
+changed: [managed-node-2]
+changed: [managed-node-1]
+
+TASK [Delete temporary file] ***************************************************
+changed: [managed-node-2]
+changed: [managed-node-1]
+changed: [managed-node-3]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=7    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=7    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=7    changed=6    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible all -m command -a "cat /opt/myapp/config.txt"
+managed-node-1 | CHANGED | rc=0 >>
+Application configuration
+environment=production
+managed-node-2 | CHANGED | rc=0 >>
+Application configuration
+environment=production
+managed-node-3 | CHANGED | rc=0 >>
+Application configuration
+environment=production
+
+root@ansible-control:/ansible/lab2# ansible all -m shell -a "ls -l /opt/myapp; ls /tmp/old-file.txt || echo 'old-file.txt deleted'"
+managed-node-2 | CHANGED | rc=0 >>
+total 8
+-rw-r--r-- 1 root root  49 Nov 22 08:29 config.txt
+-rw-r--r-- 1 root root 231 Nov 22 08:29 index.html
+old-file.txt deletedls: cannot access '/tmp/old-file.txt': No such file or directory
+managed-node-1 | CHANGED | rc=0 >>
+total 8
+-rw-r--r-- 1 root root  49 Nov 22 08:29 config.txt
+-rw-r--r-- 1 root root 231 Nov 22 08:29 index.html
+old-file.txt deletedls: cannot access '/tmp/old-file.txt': No such file or directory
+managed-node-3 | CHANGED | rc=0 >>
+total 8
+-rw-r--r-- 1 root root  49 Nov 22 08:29 config.txt
+-rw-r--r-- 1 root root 231 Nov 22 08:29 index.html
+old-file.txt deletedls: cannot access '/tmp/old-file.txt': No such file or directory
+
+# Section 15 - Jinja2 template
+root@ansible-control:/ansible/lab2# cat templates/index.html.j2
+<html>
+<head>
+    <title>{{ application_name }}</title>
+</head>
+<body>
+    <h1>Welcome to {{ application_name }}</h1>
+
+    <p>Server: {{ ansible_hostname }}</p>
+
+    <p>Environment: {{ environment_name }}</p>
+
+    <p>Managed by Ansible</p>
+</body>
+</html>
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/05-webserver.yml
+
+PLAY [Deploy Dynamic HTML Page] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Install Nginx] ***********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Deploy HTML template] ****************************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/templates/index.html.j2
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+TASK [Start Nginx] *************************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible webservers -m command -a "cat /var/www/html/index.html"
+managed-node-1 | CHANGED | rc=0 >>
+<html>
+<head>
+    <title>DevOps Training Portal</title>
+</head>
+<body>
+    <h1>Welcome to DevOps Training Portal</h1>
+
+    <p>Server: managed-node-1</p>
+
+    <p>Environment: Development</p>
+
+    <p>Managed by Ansible</p>
+</body>
+</html>
+managed-node-2 | CHANGED | rc=0 >>
+<html>
+<head>
+    <title>DevOps Training Portal</title>
+</head>
+<body>
+    <h1>Welcome to DevOps Training Portal</h1>
+
+    <p>Server: managed-node-2</p>
+
+    <p>Environment: Development</p>
+
+    <p>Managed by Ansible</p>
+</body>
+</html>
+

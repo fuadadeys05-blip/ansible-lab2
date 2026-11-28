@@ -1,0 +1,13 @@
+# PART 14 - Tags example playbook
+ansible-playbook playbooks/12-tags.yml --list-tags
+ansible-playbook playbooks/12-tags.yml --tags install
+# Tags on the complete automation (site.yml uses roles with tags)
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt
+# Execute only installation
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt --tags install
+# Execute multiple tags
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt --tags "install,service"
+# Skip a tag
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt --skip-tags directory
+# List available tags
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt --list-tags

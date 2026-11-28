@@ -1,0 +1,32 @@
+---
+# PART 17 - Collections
+- name: Use modules from collections
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install cron and acl packages
+      ansible.builtin.apt:
+        name:
+          - cron
+          - acl
+        state: present
+        update_cache: true
+
+    # The lab text shows "ansible.posix.cron", but the cron module is part of
+    # ansible.builtin (ansible.posix has no cron module), so the builtin one is used.
+    - name: Configure cron job
+      ansible.builtin.cron:
+        name: "Daily backup"
+        minute: "0"
+        hour: "2"
+        job: "/usr/local/bin/backup.sh"
+        state: present
+
+    - name: Give the devops user read access to /opt/devops (ansible.posix collection)
+      ansible.posix.acl:
+        path: /opt/devops
+        entity: devops
+        etype: user
+        permissions: rx
+        state: present

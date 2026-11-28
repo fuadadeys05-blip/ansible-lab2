@@ -1,0 +1,6 @@
+---
+- name: Test the postgresql role
+  hosts: localhost
+  remote_user: root
+  roles:
+    - postgresql

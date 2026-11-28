@@ -1,0 +1,35 @@
+---
+# PART 10 - Section 16: User Management
+- name: User Management
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Create DevOps user
+      ansible.builtin.user:
+        name: devops
+        shell: /bin/bash
+        create_home: true
+        state: present
+
+    - name: Create developers group
+      ansible.builtin.group:
+        name: developers
+        state: present
+
+    - name: Add user to developers group
+      ansible.builtin.user:
+        name: devops
+        groups: developers
+        append: true
+
+    - name: Create a user that will be removed (for the demo)
+      ansible.builtin.user:
+        name: olduser
+        state: present
+
+    - name: Remove old user
+      ansible.builtin.user:
+        name: olduser
+        state: absent
+        remove: true

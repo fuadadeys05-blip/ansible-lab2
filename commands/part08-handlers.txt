@@ -1,0 +1,4 @@
+# PART 8 - Handlers (first run: config changes -> handler runs)
+ansible-playbook playbooks/07-handlers.yml
+# Second run: nothing changes -> handler is NOT executed
+ansible-playbook playbooks/07-handlers.yml

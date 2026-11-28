@@ -1,0 +1,10 @@
+# PART 4 - Execute the first playbook
+cat playbooks/01-connectivity.yml
+ansible-playbook playbooks/01-connectivity.yml
+# Step 8.2 - Playbook execution options
+ansible-playbook playbooks/01-connectivity.yml -v
+ansible-playbook playbooks/01-connectivity.yml -vvv --limit managed-node-1 > /tmp/vvv.log; head -40 /tmp/vvv.log; echo '... (output truncated)'
+ansible-playbook playbooks/01-connectivity.yml --syntax-check
+ansible-playbook playbooks/01-connectivity.yml --check
+ansible-playbook playbooks/01-connectivity.yml --check --diff
+ansible-playbook playbooks/01-connectivity.yml --limit managed-node-1

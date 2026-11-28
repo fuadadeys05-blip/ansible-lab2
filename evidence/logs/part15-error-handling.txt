@@ -1,0 +1,66 @@
+# PART 15 - ignore_errors, failed_when, changed_when, block / rescue / always
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/13-error-handling.yml
+
+PLAY [Ignore errors and failure conditions] ************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Execute command] *********************************************************
+[ERROR]: Task failed: Module failed: The command exited with a non-zero return code.
+Origin: /ansible/lab2/playbooks/13-error-handling.yml:8:7
+
+6   tasks:
+7     # Step 22.1 - Ignore errors
+8     - name: Execute command
+        ^ column 7
+
+fatal: [managed-node-2]: FAILED! => {"changed": false, "changed_when_result": false, "cmd": ["/bin/false"], "delta": "0:00:00.002059", "end": "2026-11-22 08:34:56.085500", "msg": "The command exited with a non-zero return code.", "rc": 1, "start": "2026-11-22 08:34:56.083441", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+...ignoring
+fatal: [managed-node-1]: FAILED! => {"changed": false, "changed_when_result": false, "cmd": ["/bin/false"], "delta": "0:00:00.001781", "end": "2026-11-22 08:34:56.085620", "msg": "The command exited with a non-zero return code.", "rc": 1, "start": "2026-11-22 08:34:56.083839", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+...ignoring
+
+TASK [Check application response] **********************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+PLAY [Error Handling Example] **************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Simulate deployment failure] *********************************************
+[ERROR]: Task failed: Module failed: The command exited with a non-zero return code.
+Origin: /ansible/lab2/playbooks/13-error-handling.yml:27:11
+
+25     - name: Application deployment
+26       block:
+27         - name: Simulate deployment failure
+             ^ column 11
+
+fatal: [managed-node-1]: FAILED! => {"changed": false, "changed_when_result": false, "cmd": ["/bin/false"], "delta": "0:00:00.001753", "end": "2026-11-22 08:34:57.211725", "msg": "The command exited with a non-zero return code.", "rc": 1, "start": "2026-11-22 08:34:57.209972", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+fatal: [managed-node-2]: FAILED! => {"changed": false, "changed_when_result": false, "cmd": ["/bin/false"], "delta": "0:00:00.001821", "end": "2026-11-22 08:34:57.219533", "msg": "The command exited with a non-zero return code.", "rc": 1, "start": "2026-11-22 08:34:57.217712", "stderr": "", "stderr_lines": [], "stdout": "", "stdout_lines": []}
+
+TASK [Handle deployment failure] ***********************************************
+ok: [managed-node-1] => {
+    "msg": "Deployment failed. Running recovery tasks."
+}
+ok: [managed-node-2] => {
+    "msg": "Deployment failed. Running recovery tasks."
+}
+
+TASK [Display final status] ****************************************************
+ok: [managed-node-1] => {
+    "msg": "Deployment process completed."
+}
+ok: [managed-node-2] => {
+    "msg": "Deployment process completed."
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=1    ignored=1   
+managed-node-2             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=1    ignored=1   
+
+

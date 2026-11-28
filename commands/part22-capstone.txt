@@ -1,0 +1,27 @@
+# ===== PART 22 - FINAL CAPSTONE PROJECT =====
+# Task 1 - Inventory: webservers, dbservers, production
+ansible-inventory --graph
+# Task 2 - Connectivity and facts
+ansible all -m ping
+ansible all -m setup -a "filter=ansible_distribution*"
+# Tasks 3-7 - Run the complete automation (roles: common, nginx, postgresql; vault credentials)
+ansible-playbook playbooks/site.yml --ask-vault-pass < /root/.vault_pass.txt
+# ===== Task 9 - Validation =====
+ansible all -m ping
+ansible webservers -m command -a "nginx -t"
+ansible webservers -m command -a "cat /var/www/html/index.html"
+ansible dbservers -m command -a "psql --version"
+# Extra checks - web pages reachable over HTTP from the control node
+curl -s http://managed-node-1 | grep -E "<h2>|Server<"
+curl -s http://managed-node-2 | grep -E "<h2>|Server<"
+# Extra checks - Nginx configured from the Jinja2 template
+ansible webservers -m command -a "cat /etc/nginx/sites-available/default"
+# Extra checks - DevOps user, packages, directories and permissions
+ansible all -m command -a "id devops"
+ansible all -m shell -a "dpkg -l git curl vim | grep ^ii | cut -c1-60"
+ansible all -m command -a "ls -ld /opt/application /opt/application/config /opt/application/logs /opt/application/backup"
+# Extra checks - PostgreSQL database and user created
+ansible dbservers -b --become-user postgres -m command -a "psql -c '\l appdb'"
+ansible dbservers -b --become-user postgres -m command -a "psql -c '\du admin'"
+# Extra checks - database credentials are encrypted
+head -3 vault/secrets.yml

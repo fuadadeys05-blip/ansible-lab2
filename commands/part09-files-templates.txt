@@ -1,0 +1,8 @@
+# Section 14 - File management
+ansible-playbook playbooks/08-file-management.yml
+ansible all -m command -a "cat /opt/myapp/config.txt"
+ansible all -m shell -a "ls -l /opt/myapp; ls /tmp/old-file.txt || echo 'old-file.txt deleted'"
+# Section 15 - Jinja2 template
+cat templates/index.html.j2
+ansible-playbook playbooks/05-webserver.yml
+ansible webservers -m command -a "cat /var/www/html/index.html"

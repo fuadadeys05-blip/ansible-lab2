@@ -1,0 +1,412 @@
+# ===== PART 22 - FINAL CAPSTONE PROJECT =====
+# Task 1 - Inventory: webservers, dbservers, production
+root@ansible-control:/ansible/lab2# ansible-inventory --graph
+@all:
+  |--@ungrouped:
+  |--@production:
+  |  |--@webservers:
+  |  |  |--managed-node-1
+  |  |  |--managed-node-2
+  |  |--@dbservers:
+  |  |  |--managed-node-3
+
+# Task 2 - Connectivity and facts
+root@ansible-control:/ansible/lab2# ansible all -m ping
+managed-node-3 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+managed-node-2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+root@ansible-control:/ansible/lab2# ansible all -m setup -a "filter=ansible_distribution*"
+managed-node-2 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "ansible_distribution_file_parsed": true,
+        "ansible_distribution_file_path": "/etc/os-release",
+        "ansible_distribution_file_variety": "Debian",
+        "ansible_distribution_major_version": "24",
+        "ansible_distribution_release": "noble",
+        "ansible_distribution_version": "24.04",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+managed-node-3 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "ansible_distribution_file_parsed": true,
+        "ansible_distribution_file_path": "/etc/os-release",
+        "ansible_distribution_file_variety": "Debian",
+        "ansible_distribution_major_version": "24",
+        "ansible_distribution_release": "noble",
+        "ansible_distribution_version": "24.04",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "ansible_distribution_file_parsed": true,
+        "ansible_distribution_file_path": "/etc/os-release",
+        "ansible_distribution_file_variety": "Debian",
+        "ansible_distribution_major_version": "24",
+        "ansible_distribution_release": "noble",
+        "ansible_distribution_version": "24.04",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+
+# Tasks 3-7 - Run the complete automation (roles: common, nginx, postgresql; vault credentials)
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/site.yml --ask-vault-pass < /root/.vault_pass.txt
+/usr/local/lib/python3.12/getpass.py:91: GetPassWarning: Can not control echo on the terminal.
+  passwd = fallback_getpass(prompt, stream)
+Warning: Password input may be echoed.
+Vault password: 
+
+PLAY [Common configuration for all servers] ************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [common : Install common packages] ****************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [common : Create developers group] ****************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [common : Create DevOps user] *********************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [common : Create application directories] *********************************
+ok: [managed-node-2] => (item={'path': '/opt/devops', 'mode': '0755'})
+ok: [managed-node-3] => (item={'path': '/opt/devops', 'mode': '0755'})
+ok: [managed-node-1] => (item={'path': '/opt/devops', 'mode': '0755'})
+ok: [managed-node-2] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-3] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-1] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-3] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-2] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-1] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-3] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-1] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-2] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-3] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+ok: [managed-node-1] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+ok: [managed-node-2] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+
+TASK [common : Create server information file] *********************************
+ok: [managed-node-3]
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Install Nginx] ***************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Ensure Nginx configuration directory exists] *********************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Ensure document root exists] *************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Configure Nginx site using Jinja2 template] **********************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Deploy customized HTML page] *************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Validate Nginx configuration] ************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Start and enable Nginx] ******************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Display validation status] ***************************************
+ok: [managed-node-1] => {
+    "msg": "Nginx validation finished on managed-node-1"
+}
+ok: [managed-node-2] => {
+    "msg": "Nginx validation finished on managed-node-2"
+}
+
+PLAY [Configure Database Server] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+
+TASK [postgresql : Install PostgreSQL packages] ********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Find the installed PostgreSQL version] **********************
+ok: [managed-node-3]
+
+TASK [postgresql : Configure PostgreSQL listen address] ************************
+ok: [managed-node-3] => (item={'path': '/etc/postgresql/16', 'mode': '0755', 'isdir': True, 'ischr': False, 'isblk': False, 'isreg': False, 'isfifo': False, 'islnk': False, 'issock': False, 'uid': 102, 'gid': 104, 'size': 4096, 'inode': 390644, 'dev': 92, 'nlink': 3, 'atime': 1795336403.1737301, 'mtime': 1795336402.0816255, 'ctime': 1795336402.0816255, 'gr_name': 'postgres', 'pw_name': 'postgres', 'wusr': True, 'rusr': True, 'xusr': True, 'wgrp': False, 'rgrp': True, 'xgrp': True, 'woth': False, 'roth': True, 'xoth': True, 'isuid': False, 'isgid': False, 'blocks': 8, 'disk_usage_bytes': 4096})
+
+TASK [postgresql : Start and enable PostgreSQL] ********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Apply configuration changes before creating the database] ***
+
+TASK [postgresql : Create database user] ***************************************
+ok: [managed-node-3]
+
+TASK [postgresql : Create application database] ********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Display database status] ************************************
+ok: [managed-node-3] => {
+    "msg": "Database tasks finished on managed-node-3"
+}
+
+TASK [postgresql : Check PostgreSQL version] ***********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Display PostgreSQL version] *********************************
+ok: [managed-node-3] => {
+    "msg": "psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=16   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+# ===== Task 9 - Validation =====
+root@ansible-control:/ansible/lab2# ansible all -m ping
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+managed-node-3 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+managed-node-2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+root@ansible-control:/ansible/lab2# ansible webservers -m command -a "nginx -t"
+managed-node-1 | CHANGED | rc=0 >>
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+managed-node-2 | CHANGED | rc=0 >>
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+
+root@ansible-control:/ansible/lab2# ansible webservers -m command -a "cat /var/www/html/index.html"
+managed-node-1 | CHANGED | rc=0 >>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps Training Portal - Web Server 1</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #1e6fd9; }
+        td { padding: 4px 12px; }
+    </style>
+</head>
+<body>
+    <h1>Welcome to DevOps Training Portal</h1>
+    <h2>Web Server 1</h2>
+    <table>
+        <tr><td>Company</td><td>DevOps Training Company</td></tr>
+        <tr><td>Server</td><td>managed-node-1</td></tr>
+        <tr><td>IP address</td><td>172.19.0.3</td></tr>
+        <tr><td>Operating system</td><td>Ubuntu 24.04</td></tr>
+        <tr><td>Environment</td><td>development</td></tr>
+        <tr><td>Deployed by</td><td>Fuad</td></tr>
+    </table>
+    <p>Managed by Ansible</p>
+</body>
+</html>
+managed-node-2 | CHANGED | rc=0 >>
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DevOps Training Portal - Web Server 2</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { color: #16a34a; }
+        td { padding: 4px 12px; }
+    </style>
+</head>
+<body>
+    <h1>Welcome to DevOps Training Portal</h1>
+    <h2>Web Server 2</h2>
+    <table>
+        <tr><td>Company</td><td>DevOps Training Company</td></tr>
+        <tr><td>Server</td><td>managed-node-2</td></tr>
+        <tr><td>IP address</td><td>172.19.0.2</td></tr>
+        <tr><td>Operating system</td><td>Ubuntu 24.04</td></tr>
+        <tr><td>Environment</td><td>development</td></tr>
+        <tr><td>Deployed by</td><td>Fuad</td></tr>
+    </table>
+    <p>Managed by Ansible</p>
+</body>
+</html>
+
+root@ansible-control:/ansible/lab2# ansible dbservers -m command -a "psql --version"
+managed-node-3 | CHANGED | rc=0 >>
+psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+# Extra checks - web pages reachable over HTTP from the control node
+root@ansible-control:/ansible/lab2# curl -s http://managed-node-1 | grep -E "<h2>|Server<"
+    <h2>Web Server 1</h2>
+        <tr><td>Server</td><td>managed-node-1</td></tr>
+
+root@ansible-control:/ansible/lab2# curl -s http://managed-node-2 | grep -E "<h2>|Server<"
+    <h2>Web Server 2</h2>
+        <tr><td>Server</td><td>managed-node-2</td></tr>
+
+# Extra checks - Nginx configured from the Jinja2 template
+root@ansible-control:/ansible/lab2# ansible webservers -m command -a "cat /etc/nginx/sites-available/default"
+managed-node-1 | CHANGED | rc=0 >>
+# Ansible managed
+# Nginx site for managed-node-1 (Web Server 1)
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name _;
+    root /var/www/html;
+    index index.html;
+
+    access_log /var/log/nginx/managed-node-1-access.log;
+    error_log  /var/log/nginx/managed-node-1-error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+managed-node-2 | CHANGED | rc=0 >>
+# Ansible managed
+# Nginx site for managed-node-2 (Web Server 2)
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name _;
+    root /var/www/html;
+    index index.html;
+
+    access_log /var/log/nginx/managed-node-2-access.log;
+    error_log  /var/log/nginx/managed-node-2-error.log;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+
+# Extra checks - DevOps user, packages, directories and permissions
+root@ansible-control:/ansible/lab2# ansible all -m command -a "id devops"
+managed-node-1 | CHANGED | rc=0 >>
+uid=1001(devops) gid=1001(devops) groups=1001(devops),1006(developers)
+managed-node-3 | CHANGED | rc=0 >>
+uid=1001(devops) gid=1001(devops) groups=1001(devops),1002(developers)
+managed-node-2 | CHANGED | rc=0 >>
+uid=1001(devops) gid=1001(devops) groups=1001(devops),1006(developers)
+
+root@ansible-control:/ansible/lab2# ansible all -m shell -a "dpkg -l git curl vim | grep ^ii | cut -c1-60"
+managed-node-3 | CHANGED | rc=0 >>
+ii  curl           8.5.0-2ubuntu10.16     amd64        comma
+ii  git            1:2.43.0-1ubuntu7.4    amd64        fast,
+ii  vim            2:9.1.0016-1ubuntu7.20 amd64        Vi IM
+managed-node-1 | CHANGED | rc=0 >>
+ii  curl           8.5.0-2ubuntu10.16     amd64        comma
+ii  git            1:2.43.0-1ubuntu7.4    amd64        fast,
+ii  vim            2:9.1.0016-1ubuntu7.20 amd64        Vi IM
+managed-node-2 | CHANGED | rc=0 >>
+ii  curl           8.5.0-2ubuntu10.16     amd64        comma
+ii  git            1:2.43.0-1ubuntu7.4    amd64        fast,
+ii  vim            2:9.1.0016-1ubuntu7.20 amd64        Vi IM
+
+root@ansible-control:/ansible/lab2# ansible all -m command -a "ls -ld /opt/application /opt/application/config /opt/application/logs /opt/application/backup"
+managed-node-3 | CHANGED | rc=0 >>
+drwxr-xr-x 5 devops developers 4096 Nov 22 08:31 /opt/application
+drwx------ 2 devops developers 4096 Nov 22 08:31 /opt/application/backup
+drwxr-x--- 2 devops developers 4096 Nov 22 08:31 /opt/application/config
+drwxrwxr-x 2 devops developers 4096 Nov 22 08:31 /opt/application/logs
+managed-node-1 | CHANGED | rc=0 >>
+drwxr-xr-x 5 devops developers 4096 Nov 22 08:28 /opt/application
+drwx------ 2 devops developers 4096 Nov 22 08:28 /opt/application/backup
+drwxr-x--- 2 devops developers 4096 Nov 22 08:28 /opt/application/config
+drwxrwxr-x 2 devops developers 4096 Nov 22 08:28 /opt/application/logs
+managed-node-2 | CHANGED | rc=0 >>
+drwxr-xr-x 5 devops developers 4096 Nov 22 08:28 /opt/application
+drwx------ 2 devops developers 4096 Nov 22 08:28 /opt/application/backup
+drwxr-x--- 2 devops developers 4096 Nov 22 08:28 /opt/application/config
+drwxrwxr-x 2 devops developers 4096 Nov 22 08:28 /opt/application/logs
+
+# Extra checks - PostgreSQL database and user created
+root@ansible-control:/ansible/lab2# ansible dbservers -b --become-user postgres -m command -a "psql -c '\l appdb'"
+managed-node-3 | CHANGED | rc=0 >>
+                                              List of databases
+ Name  | Owner | Encoding | Locale Provider | Collate |  Ctype  | ICU Locale | ICU Rules | Access privileges 
+-------+-------+----------+-----------------+---------+---------+------------+-----------+-------------------
+ appdb | admin | UTF8     | libc            | C.UTF-8 | C.UTF-8 |            |           | 
+(1 row)
+
+root@ansible-control:/ansible/lab2# ansible dbservers -b --become-user postgres -m command -a "psql -c '\du admin'"
+managed-node-3 | CHANGED | rc=0 >>
+     List of roles
+ Role name | Attributes 
+-----------+------------
+ admin     | 
+
+# Extra checks - database credentials are encrypted
+root@ansible-control:/ansible/lab2# head -3 vault/secrets.yml
+$ANSIBLE_VAULT;1.1;AES256
+66333561353939303630366537333165356437376632643865336438643665346364316261643735
+3334346635376638363131336263333830306339363661310a643561663538663166613164623335
+

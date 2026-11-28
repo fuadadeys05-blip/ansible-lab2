@@ -1,0 +1,29 @@
+---
+# PART 4 - Ansible Playbooks
+- name: My First Ansible Playbook
+  hosts: all
+
+  tasks:
+    - name: Check connectivity
+      ansible.builtin.ping:
+
+    - name: Display hostname
+      ansible.builtin.command: hostname
+      changed_when: false
+
+    - name: Display welcome message
+      ansible.builtin.debug:
+        msg: "Welcome to Ansible Automation Training"
+
+# Step 8.1 - Execute playbook against specific groups
+- name: Configure Web Servers
+  hosts: webservers
+
+  tasks:
+    - name: Check connectivity
+      ansible.builtin.ping:
+
+    # Step 9.3 - environment_name can be overridden with -e "environment_name=production"
+    - name: Display environment
+      ansible.builtin.debug:
+        msg: "Environment is {{ environment_name }}"

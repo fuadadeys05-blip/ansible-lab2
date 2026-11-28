@@ -1,0 +1,8 @@
+# Install Ansible Lint
+pip install ansible-lint 2>&1 | tail -1
+ansible-lint --version
+# The vault password file lets ansible-lint run the syntax check on playbooks that use vault/secrets.yml
+# Check a playbook
+ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-lint playbooks/site.yml
+# Check the whole project
+ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-lint

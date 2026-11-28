@@ -1,0 +1,7 @@
+PS C:\> docker ps
+NAMES               IMAGE                           STATUS         PORTS
+ansible-control     ansible-lab-ansible-control     Up 8 seconds   
+managed-node-2      ansible-lab-managed-node-2      Up 8 seconds   0.0.0.0:8082->80/tcp, [::]:8082->80/tcp
+managed-node-1      ansible-lab-managed-node-1      Up 8 seconds   0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+managed-node-3      ansible-lab-managed-node-3      Up 7 seconds   22/tcp, 80/tcp
+ansible-semaphore   ansible-lab-ansible-semaphore   Up 2 hours     0.0.0.0:3000->3000/tcp, [::]:3000->3000/tcp

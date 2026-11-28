@@ -1,0 +1,503 @@
+# Step 7.1 - Test connectivity
+root@ansible-control:/ansible/lab2# ansible all -m ping
+managed-node-2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+managed-node-3 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+# Step 7.2 - Execute commands on all servers
+root@ansible-control:/ansible/lab2# ansible all -m command -a "hostname"
+managed-node-1 | CHANGED | rc=0 >>
+managed-node-1
+managed-node-2 | CHANGED | rc=0 >>
+managed-node-2
+managed-node-3 | CHANGED | rc=0 >>
+managed-node-3
+
+root@ansible-control:/ansible/lab2# ansible all -m command -a "uptime"
+managed-node-1 | CHANGED | rc=0 >>
+ 08:24:17 up  1:51,  0 user,  load average: 1.19, 0.83, 0.54
+managed-node-2 | CHANGED | rc=0 >>
+ 08:24:17 up  1:51,  0 user,  load average: 1.19, 0.83, 0.54
+managed-node-3 | CHANGED | rc=0 >>
+ 08:24:17 up  1:51,  0 user,  load average: 1.19, 0.83, 0.54
+
+root@ansible-control:/ansible/lab2# ansible all -m command -a "df -h"
+managed-node-1 | CHANGED | rc=0 >>
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G   16G  941G   2% /
+tmpfs            64M     0   64M   0% /dev
+shm              64M     0   64M   0% /dev/shm
+/dev/sdd       1007G   16G  941G   2% /etc/hosts
+tmpfs           4.0K     0  4.0K   0% /proc/acpi
+managed-node-2 | CHANGED | rc=0 >>
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G   16G  941G   2% /
+tmpfs            64M     0   64M   0% /dev
+shm              64M     0   64M   0% /dev/shm
+/dev/sdd       1007G   16G  941G   2% /etc/hosts
+tmpfs           4.0K     0  4.0K   0% /proc/acpi
+managed-node-3 | CHANGED | rc=0 >>
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G   16G  941G   2% /
+tmpfs            64M     0   64M   0% /dev
+shm              64M     0   64M   0% /dev/shm
+/dev/sdd       1007G   16G  941G   2% /etc/hosts
+tmpfs           4.0K     0  4.0K   0% /proc/acpi
+
+root@ansible-control:/ansible/lab2# ansible all -m command -a "free -m"
+managed-node-1 | CHANGED | rc=0 >>
+               total        used        free      shared  buff/cache   available
+Mem:            7834        1010        4156          26        2885        6823
+Swap:           2048           0        2047
+managed-node-2 | CHANGED | rc=0 >>
+               total        used        free      shared  buff/cache   available
+Mem:            7834         996        4170          26        2885        6837
+Swap:           2048           0        2047
+managed-node-3 | CHANGED | rc=0 >>
+               total        used        free      shared  buff/cache   available
+Mem:            7834         996        4170          26        2885        6837
+Swap:           2048           0        2047
+
+# Step 7.3 - Execute commands on a particular group
+root@ansible-control:/ansible/lab2# ansible webservers -m ping
+managed-node-2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+root@ansible-control:/ansible/lab2# ansible dbservers -m ping
+managed-node-3 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+
+# Step 7.4 - Execute commands on a specific server
+root@ansible-control:/ansible/lab2# ansible managed-node-1 -m command -a "hostname"
+managed-node-1 | CHANGED | rc=0 >>
+managed-node-1
+
+# Step 7.5 - Install packages using ad-hoc commands
+root@ansible-control:/ansible/lab2# ansible webservers -m apt -a "name=nginx state=present update_cache=yes" -b
+managed-node-2 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "cache_update_time": 1795335915,
+    "cache_updated": false,
+    "changed": true,
+    "stderr": "debconf: delaying package configuration, since apt-utils is not installed\n",
+    "stderr_lines": [
+        "debconf: delaying package configuration, since apt-utils is not installed"
+    ],
+    "stdout": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nThe following additional packages will be installed:\n  nginx-common\nSuggested packages:\n  fcgiwrap nginx-doc ssl-cert\nThe following NEW packages will be installed:\n  nginx nginx-common\n0 upgraded, 2 newly installed, 0 to remove and 4 not upgraded.\nNeed to get 571 kB of archives.\nAfter this operation, 1604 kB of additional disk space will be used.\nGet:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx-common all 1.24.0-2ubuntu7.21 [46.0 kB]\nGet:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx amd64 1.24.0-2ubuntu7.21 [525 kB]\nFetched 571 kB in 5s (111 kB/s)\nSelecting previously unselected package nginx-common.\r\n(Reading database ... \r(Reading database ... 5%\r(Reading database ... 10%\r(Reading database ... 15%\r(Reading database ... 20%\r(Reading database ... 25%\r(Reading database ... 30%\r(Reading database ... 35%\r(Reading database ... 40%\r(Reading database ... 45%\r(Reading database ... 50%\r(Reading database ... 55%\r(Reading database ... 60%\r(Reading database ... 65%\r(Reading database ... 70%\r(Reading database ... 75%\r(Reading database ... 80%\r(Reading database ... 85%\r(Reading database ... 90%\r(Reading database ... 95%\r(Reading database ... 100%\r(Reading database ... 7724 files and directories currently installed.)\r\nPreparing to unpack .../nginx-common_1.24.0-2ubuntu7.21_all.deb ...\r\nUnpacking nginx-common (1.24.0-2ubuntu7.21) ...\r\nSelecting previously unselected package nginx.\r\nPreparing to unpack .../nginx_1.24.0-2ubuntu7.21_amd64.deb ...\r\nUnpacking nginx (1.24.0-2ubuntu7.21) ...\r\nSetting up nginx-common (1.24.0-2ubuntu7.21) ...\r\nSetting up nginx (1.24.0-2ubuntu7.21) ...\r\ninvoke-rc.d: could not determine current runlevel\r\ninvoke-rc.d: policy-rc.d denied execution of start.\r\n",
+    "stdout_lines": [
+        "Reading package lists...",
+        "Building dependency tree...",
+        "Reading state information...",
+        "The following additional packages will be installed:",
+        "  nginx-common",
+        "Suggested packages:",
+        "  fcgiwrap nginx-doc ssl-cert",
+        "The following NEW packages will be installed:",
+        "  nginx nginx-common",
+        "0 upgraded, 2 newly installed, 0 to remove and 4 not upgraded.",
+        "Need to get 571 kB of archives.",
+        "After this operation, 1604 kB of additional disk space will be used.",
+        "Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx-common all 1.24.0-2ubuntu7.21 [46.0 kB]",
+        "Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx amd64 1.24.0-2ubuntu7.21 [525 kB]",
+        "Fetched 571 kB in 5s (111 kB/s)",
+        "Selecting previously unselected package nginx-common.",
+        "(Reading database ... ",
+        "(Reading database ... 5%",
+        "(Reading database ... 10%",
+        "(Reading database ... 15%",
+        "(Reading database ... 20%",
+        "(Reading database ... 25%",
+        "(Reading database ... 30%",
+        "(Reading database ... 35%",
+        "(Reading database ... 40%",
+        "(Reading database ... 45%",
+        "(Reading database ... 50%",
+        "(Reading database ... 55%",
+        "(Reading database ... 60%",
+        "(Reading database ... 65%",
+        "(Reading database ... 70%",
+        "(Reading database ... 75%",
+        "(Reading database ... 80%",
+        "(Reading database ... 85%",
+        "(Reading database ... 90%",
+        "(Reading database ... 95%",
+        "(Reading database ... 100%",
+        "(Reading database ... 7724 files and directories currently installed.)",
+        "Preparing to unpack .../nginx-common_1.24.0-2ubuntu7.21_all.deb ...",
+        "Unpacking nginx-common (1.24.0-2ubuntu7.21) ...",
+        "Selecting previously unselected package nginx.",
+        "Preparing to unpack .../nginx_1.24.0-2ubuntu7.21_amd64.deb ...",
+        "Unpacking nginx (1.24.0-2ubuntu7.21) ...",
+        "Setting up nginx-common (1.24.0-2ubuntu7.21) ...",
+        "Setting up nginx (1.24.0-2ubuntu7.21) ...",
+        "invoke-rc.d: could not determine current runlevel",
+        "invoke-rc.d: policy-rc.d denied execution of start."
+    ]
+}
+managed-node-1 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "cache_update_time": 1795335928,
+    "cache_updated": false,
+    "changed": true,
+    "stderr": "debconf: delaying package configuration, since apt-utils is not installed\n",
+    "stderr_lines": [
+        "debconf: delaying package configuration, since apt-utils is not installed"
+    ],
+    "stdout": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nThe following additional packages will be installed:\n  nginx-common\nSuggested packages:\n  fcgiwrap nginx-doc ssl-cert\nThe following NEW packages will be installed:\n  nginx nginx-common\n0 upgraded, 2 newly installed, 0 to remove and 4 not upgraded.\nNeed to get 571 kB of archives.\nAfter this operation, 1604 kB of additional disk space will be used.\nGet:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx-common all 1.24.0-2ubuntu7.21 [46.0 kB]\nGet:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx amd64 1.24.0-2ubuntu7.21 [525 kB]\nFetched 571 kB in 5s (117 kB/s)\nSelecting previously unselected package nginx-common.\r\n(Reading database ... \r(Reading database ... 5%\r(Reading database ... 10%\r(Reading database ... 15%\r(Reading database ... 20%\r(Reading database ... 25%\r(Reading database ... 30%\r(Reading database ... 35%\r(Reading database ... 40%\r(Reading database ... 45%\r(Reading database ... 50%\r(Reading database ... 55%\r(Reading database ... 60%\r(Reading database ... 65%\r(Reading database ... 70%\r(Reading database ... 75%\r(Reading database ... 80%\r(Reading database ... 85%\r(Reading database ... 90%\r(Reading database ... 95%\r(Reading database ... 100%\r(Reading database ... 7724 files and directories currently installed.)\r\nPreparing to unpack .../nginx-common_1.24.0-2ubuntu7.21_all.deb ...\r\nUnpacking nginx-common (1.24.0-2ubuntu7.21) ...\r\nSelecting previously unselected package nginx.\r\nPreparing to unpack .../nginx_1.24.0-2ubuntu7.21_amd64.deb ...\r\nUnpacking nginx (1.24.0-2ubuntu7.21) ...\r\nSetting up nginx-common (1.24.0-2ubuntu7.21) ...\r\nSetting up nginx (1.24.0-2ubuntu7.21) ...\r\ninvoke-rc.d: could not determine current runlevel\r\ninvoke-rc.d: policy-rc.d denied execution of start.\r\n",
+    "stdout_lines": [
+        "Reading package lists...",
+        "Building dependency tree...",
+        "Reading state information...",
+        "The following additional packages will be installed:",
+        "  nginx-common",
+        "Suggested packages:",
+        "  fcgiwrap nginx-doc ssl-cert",
+        "The following NEW packages will be installed:",
+        "  nginx nginx-common",
+        "0 upgraded, 2 newly installed, 0 to remove and 4 not upgraded.",
+        "Need to get 571 kB of archives.",
+        "After this operation, 1604 kB of additional disk space will be used.",
+        "Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx-common all 1.24.0-2ubuntu7.21 [46.0 kB]",
+        "Get:2 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 nginx amd64 1.24.0-2ubuntu7.21 [525 kB]",
+        "Fetched 571 kB in 5s (117 kB/s)",
+        "Selecting previously unselected package nginx-common.",
+        "(Reading database ... ",
+        "(Reading database ... 5%",
+        "(Reading database ... 10%",
+        "(Reading database ... 15%",
+        "(Reading database ... 20%",
+        "(Reading database ... 25%",
+        "(Reading database ... 30%",
+        "(Reading database ... 35%",
+        "(Reading database ... 40%",
+        "(Reading database ... 45%",
+        "(Reading database ... 50%",
+        "(Reading database ... 55%",
+        "(Reading database ... 60%",
+        "(Reading database ... 65%",
+        "(Reading database ... 70%",
+        "(Reading database ... 75%",
+        "(Reading database ... 80%",
+        "(Reading database ... 85%",
+        "(Reading database ... 90%",
+        "(Reading database ... 95%",
+        "(Reading database ... 100%",
+        "(Reading database ... 7724 files and directories currently installed.)",
+        "Preparing to unpack .../nginx-common_1.24.0-2ubuntu7.21_all.deb ...",
+        "Unpacking nginx-common (1.24.0-2ubuntu7.21) ...",
+        "Selecting previously unselected package nginx.",
+        "Preparing to unpack .../nginx_1.24.0-2ubuntu7.21_amd64.deb ...",
+        "Unpacking nginx (1.24.0-2ubuntu7.21) ...",
+        "Setting up nginx-common (1.24.0-2ubuntu7.21) ...",
+        "Setting up nginx (1.24.0-2ubuntu7.21) ...",
+        "invoke-rc.d: could not determine current runlevel",
+        "invoke-rc.d: policy-rc.d denied execution of start."
+    ]
+}
+
+# Step 7.6 - Create a directory
+root@ansible-control:/ansible/lab2# ansible all -m file -a "path=/opt/devops state=directory mode=0755" -b
+managed-node-2 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "gid": 0,
+    "group": "root",
+    "mode": "0755",
+    "owner": "root",
+    "path": "/opt/devops",
+    "size": 4096,
+    "state": "directory",
+    "uid": 0
+}
+managed-node-1 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "gid": 0,
+    "group": "root",
+    "mode": "0755",
+    "owner": "root",
+    "path": "/opt/devops",
+    "size": 4096,
+    "state": "directory",
+    "uid": 0
+}
+managed-node-3 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "gid": 0,
+    "group": "root",
+    "mode": "0755",
+    "owner": "root",
+    "path": "/opt/devops",
+    "size": 4096,
+    "state": "directory",
+    "uid": 0
+}
+
+# Step 7.7 - Copy a file
+root@ansible-control:/ansible/lab2# ansible all -m copy -a "content='Welcome to Ansible Training' dest=/opt/devops/message.txt" -b
+managed-node-1 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "checksum": "9eba92ef00fe74678ca7cc9e38794dd3ad011ba3",
+    "dest": "/opt/devops/message.txt",
+    "gid": 0,
+    "group": "root",
+    "md5sum": "7315e0b38452bfb820f38ded87146c92",
+    "mode": "0644",
+    "owner": "root",
+    "size": 27,
+    "src": "/root/.ansible/tmp/ansible-tmp-1795335951.8423023-547-237120196974183/.source.txt",
+    "state": "file",
+    "uid": 0
+}
+managed-node-3 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "checksum": "9eba92ef00fe74678ca7cc9e38794dd3ad011ba3",
+    "dest": "/opt/devops/message.txt",
+    "gid": 0,
+    "group": "root",
+    "md5sum": "7315e0b38452bfb820f38ded87146c92",
+    "mode": "0644",
+    "owner": "root",
+    "size": 27,
+    "src": "/root/.ansible/tmp/ansible-tmp-1795335951.8759298-549-107687076748410/.source.txt",
+    "state": "file",
+    "uid": 0
+}
+managed-node-2 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "checksum": "9eba92ef00fe74678ca7cc9e38794dd3ad011ba3",
+    "dest": "/opt/devops/message.txt",
+    "gid": 0,
+    "group": "root",
+    "md5sum": "7315e0b38452bfb820f38ded87146c92",
+    "mode": "0644",
+    "owner": "root",
+    "size": 27,
+    "src": "/root/.ansible/tmp/ansible-tmp-1795335951.8480551-548-186809994457622/.source.txt",
+    "state": "file",
+    "uid": 0
+}
+
+# command vs shell - shell supports pipes
+root@ansible-control:/ansible/lab2# ansible all -m shell -a "df -h | grep /dev"
+managed-node-1 | CHANGED | rc=0 >>
+tmpfs            64M     0   64M   0% /dev
+shm              64M     0   64M   0% /dev/shm
+/dev/sdd       1007G   16G  941G   2% /etc/hosts
+managed-node-2 | CHANGED | rc=0 >>
+tmpfs            64M     0   64M   0% /dev
+shm              64M     0   64M   0% /dev/shm
+/dev/sdd       1007G   16G  941G   2% /etc/hosts
+managed-node-3 | CHANGED | rc=0 >>
+tmpfs            64M     0   64M   0% /dev
+shm              64M     0   64M   0% /dev/shm
+/dev/sdd       1007G   16G  941G   2% /etc/hosts
+
+# ---------------- Student Exercise 2 ----------------
+# 1. Find hostname
+root@ansible-control:/ansible/lab2# ansible all -m command -a "hostname"
+managed-node-1 | CHANGED | rc=0 >>
+managed-node-1
+managed-node-2 | CHANGED | rc=0 >>
+managed-node-2
+managed-node-3 | CHANGED | rc=0 >>
+managed-node-3
+
+# 2. Find operating system version
+root@ansible-control:/ansible/lab2# ansible all -m shell -a "grep PRETTY_NAME /etc/os-release"
+managed-node-1 | CHANGED | rc=0 >>
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+managed-node-2 | CHANGED | rc=0 >>
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+managed-node-3 | CHANGED | rc=0 >>
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+
+# 3. Find available disk space
+root@ansible-control:/ansible/lab2# ansible all -m command -a "df -h /"
+managed-node-2 | CHANGED | rc=0 >>
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G   16G  941G   2% /
+managed-node-1 | CHANGED | rc=0 >>
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G   16G  941G   2% /
+managed-node-3 | CHANGED | rc=0 >>
+Filesystem      Size  Used Avail Use% Mounted on
+overlay        1007G   16G  941G   2% /
+
+# 4. Find memory utilization
+root@ansible-control:/ansible/lab2# ansible all -m command -a "free -m"
+managed-node-2 | CHANGED | rc=0 >>
+               total        used        free      shared  buff/cache   available
+Mem:            7834        1007        4033          26        3011        6826
+Swap:           2048           0        2047
+managed-node-1 | CHANGED | rc=0 >>
+               total        used        free      shared  buff/cache   available
+Mem:            7834         992        4048          26        3011        6841
+Swap:           2048           0        2047
+managed-node-3 | CHANGED | rc=0 >>
+               total        used        free      shared  buff/cache   available
+Mem:            7834         993        4047          26        3011        6840
+Swap:           2048           0        2047
+
+# 5. Create /opt/ansible-training
+root@ansible-control:/ansible/lab2# ansible all -m file -a "path=/opt/ansible-training state=directory mode=0755" -b
+managed-node-3 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "gid": 0,
+    "group": "root",
+    "mode": "0755",
+    "owner": "root",
+    "path": "/opt/ansible-training",
+    "size": 4096,
+    "state": "directory",
+    "uid": 0
+}
+managed-node-2 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "gid": 0,
+    "group": "root",
+    "mode": "0755",
+    "owner": "root",
+    "path": "/opt/ansible-training",
+    "size": 4096,
+    "state": "directory",
+    "uid": 0
+}
+managed-node-1 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "gid": 0,
+    "group": "root",
+    "mode": "0755",
+    "owner": "root",
+    "path": "/opt/ansible-training",
+    "size": 4096,
+    "state": "directory",
+    "uid": 0
+}
+
+# 6 + 7. Create student.txt and write the student name inside it
+root@ansible-control:/ansible/lab2# ansible all -m copy -a "content='Fuad' dest=/opt/ansible-training/student.txt mode=0644" -b
+managed-node-1 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "checksum": "9db8d5cd3ad55fddcac6b1e74df7afddb2040669",
+    "dest": "/opt/ansible-training/student.txt",
+    "gid": 0,
+    "group": "root",
+    "md5sum": "61d3f3d439ed2be1887c11149ff67f36",
+    "mode": "0644",
+    "owner": "root",
+    "size": 4,
+    "src": "/root/.ansible/tmp/ansible-tmp-1795335958.3252285-850-20668584258780/.source.txt",
+    "state": "file",
+    "uid": 0
+}
+managed-node-2 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "checksum": "9db8d5cd3ad55fddcac6b1e74df7afddb2040669",
+    "dest": "/opt/ansible-training/student.txt",
+    "gid": 0,
+    "group": "root",
+    "md5sum": "61d3f3d439ed2be1887c11149ff67f36",
+    "mode": "0644",
+    "owner": "root",
+    "size": 4,
+    "src": "/root/.ansible/tmp/ansible-tmp-1795335958.3335683-851-247435068041953/.source.txt",
+    "state": "file",
+    "uid": 0
+}
+managed-node-3 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": true,
+    "checksum": "9db8d5cd3ad55fddcac6b1e74df7afddb2040669",
+    "dest": "/opt/ansible-training/student.txt",
+    "gid": 0,
+    "group": "root",
+    "md5sum": "61d3f3d439ed2be1887c11149ff67f36",
+    "mode": "0644",
+    "owner": "root",
+    "size": 4,
+    "src": "/root/.ansible/tmp/ansible-tmp-1795335958.3586621-852-201200027286919/.source.txt",
+    "state": "file",
+    "uid": 0
+}
+
+root@ansible-control:/ansible/lab2# ansible all -m command -a "cat /opt/ansible-training/student.txt"
+managed-node-1 | CHANGED | rc=0 >>
+Fuad
+managed-node-2 | CHANGED | rc=0 >>
+Fuad
+managed-node-3 | CHANGED | rc=0 >>
+Fuad
+

@@ -1,0 +1,59 @@
+# Semaphore project: Ansible-Production-Automation
+# Template: Webserver-Deployment | Task #6 | Status: success | Started: 2026-11-22T08:40:30.779239739Z | Ended: 2026-11-22T08:40:49.554847297Z
+
+Task Webserver-Deployment added to queue
+Started task #6 of template 'Webserver-Deployment'
+
+Preparing: 6
+No /home/semaphore/ansible-lab2/playbooks/collections/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/playbooks/requirements.yml file found. Skip galaxy install process.
+
+Starting galaxy collection install process
+Process install dependency map
+Starting collection install process
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.2.2.tar.gz to /tmp/semaphore/project_1/repository_1_template_5_home/.ansible/tmp/ansible-local-652n07zixyt/tmpsupp0fn0/ansible-posix-2.2.2-nwmqykid
+Installing 'ansible.posix:2.2.2' to '/tmp/semaphore/project_1/repository_1_template_5_home/.ansible/collections/ansible_collections/ansible/posix'
+ansible.posix:2.2.2 was installed successfully
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/community-postgresql-5.1.2.tar.gz to /tmp/semaphore/project_1/repository_1_template_5_home/.ansible/tmp/ansible-local-652n07zixyt/tmpsupp0fn0/community-postgresql-5.1.2-mu6k1z44
+Installing 'community.postgresql:5.1.2' to '/tmp/semaphore/project_1/repository_1_template_5_home/.ansible/collections/ansible_collections/community/postgresql'
+community.postgresql:5.1.2 was installed successfully
+No /home/semaphore/ansible-lab2/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/playbooks/roles/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/playbooks/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/roles/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/requirements.yml file found. Skip galaxy install process.
+
+
+PLAY [Deploy Dynamic HTML Page] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+[0;32mok: [managed-node-2][0m
+[0;32mok: [managed-node-1][0m
+
+TASK [Install Nginx] ***********************************************************
+[0;32mok: [managed-node-2][0m
+[0;32mok: [managed-node-1][0m
+
+TASK [Deploy HTML template] ****************************************************
+[1;35m[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.[0m
+[0;35m[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.[0m
+[0;33mchanged: [managed-node-1][0m
+[0;35mOrigin: /home/semaphore/ansible-lab2/templates/index.html.j2[0m
+[0;35m[0m
+[0;35mUse `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.[0m
+[0;35m[0m
+[0;33mchanged: [managed-node-2][0m
+
+TASK [Start Nginx] *************************************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+PLAY RECAP *********************************************************************
+[0;33mmanaged-node-1[0m             : [0;32mok=4   [0m [0;33mchanged=1   [0m unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+[0;33mmanaged-node-2[0m             : [0;32mok=4   [0m [0;33mchanged=1   [0m unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

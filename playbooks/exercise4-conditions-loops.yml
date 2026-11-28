@@ -1,0 +1,48 @@
+---
+# Student Exercise 4
+- name: Student Exercise 4 - Loops and Conditions
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Install Nginx, Git, Curl and Vim
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: true
+      loop:
+        - nginx
+        - git
+        - curl
+        - vim
+
+    - name: Create five Linux users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        shell: /bin/bash
+        state: present
+      loop:
+        - fuad
+        - devops
+        - developer
+        - tester
+        - operator1
+
+    - name: Create five directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - /opt/exercise4/app
+        - /opt/exercise4/logs
+        - /opt/exercise4/config
+        - /opt/exercise4/backup
+        - /opt/exercise4/scripts
+
+    - name: Execute a task only on Ubuntu servers
+      ansible.builtin.copy:
+        content: "This file was created only because the server runs Ubuntu\n"
+        dest: /opt/exercise4/ubuntu-only.txt
+        mode: '0644'
+      when: ansible_distribution == "Ubuntu"

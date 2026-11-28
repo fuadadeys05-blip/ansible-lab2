@@ -1,0 +1,332 @@
+# PART 4 - Execute the first playbook
+root@ansible-control:/ansible/lab2# cat playbooks/01-connectivity.yml
+---
+# PART 4 - Ansible Playbooks
+- name: My First Ansible Playbook
+  hosts: all
+
+  tasks:
+    - name: Check connectivity
+      ansible.builtin.ping:
+
+    - name: Display hostname
+      ansible.builtin.command: hostname
+      changed_when: false
+
+    - name: Display welcome message
+      ansible.builtin.debug:
+        msg: "Welcome to Ansible Automation Training"
+
+# Step 8.1 - Execute playbook against specific groups
+- name: Configure Web Servers
+  hosts: webservers
+
+  tasks:
+    - name: Check connectivity
+      ansible.builtin.ping:
+
+    # Step 9.3 - environment_name can be overridden with -e "environment_name=production"
+    - name: Display environment
+      ansible.builtin.debug:
+        msg: "Environment is {{ environment_name }}"
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml
+
+PLAY [My First Ansible Playbook] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-3]
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-3]
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Display hostname] ********************************************************
+ok: [managed-node-1]
+ok: [managed-node-3]
+ok: [managed-node-2]
+
+TASK [Display welcome message] *************************************************
+ok: [managed-node-1] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-2] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-3] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display environment] *****************************************************
+ok: [managed-node-1] => {
+    "msg": "Environment is development"
+}
+ok: [managed-node-2] => {
+    "msg": "Environment is development"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+# Step 8.2 - Playbook execution options
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml -v
+Using /ansible/lab2/ansible.cfg as config file
+
+PLAY [My First Ansible Playbook] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1] => {"changed": false, "ping": "pong"}
+ok: [managed-node-2] => {"changed": false, "ping": "pong"}
+ok: [managed-node-3] => {"changed": false, "ping": "pong"}
+
+TASK [Display hostname] ********************************************************
+ok: [managed-node-1] => {"changed": false, "changed_when_result": false, "cmd": ["hostname"], "delta": "0:00:00.001979", "end": "2026-11-22 08:26:04.432785", "msg": "", "rc": 0, "start": "2026-11-22 08:26:04.430806", "stderr": "", "stderr_lines": [], "stdout": "managed-node-1", "stdout_lines": ["managed-node-1"]}
+ok: [managed-node-2] => {"changed": false, "changed_when_result": false, "cmd": ["hostname"], "delta": "0:00:00.001878", "end": "2026-11-22 08:26:04.446795", "msg": "", "rc": 0, "start": "2026-11-22 08:26:04.444917", "stderr": "", "stderr_lines": [], "stdout": "managed-node-2", "stdout_lines": ["managed-node-2"]}
+ok: [managed-node-3] => {"changed": false, "changed_when_result": false, "cmd": ["hostname"], "delta": "0:00:00.002208", "end": "2026-11-22 08:26:04.452949", "msg": "", "rc": 0, "start": "2026-11-22 08:26:04.450741", "stderr": "", "stderr_lines": [], "stdout": "managed-node-3", "stdout_lines": ["managed-node-3"]}
+
+TASK [Display welcome message] *************************************************
+ok: [managed-node-1] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-2] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-3] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1] => {"changed": false, "ping": "pong"}
+ok: [managed-node-2] => {"changed": false, "ping": "pong"}
+
+TASK [Display environment] *****************************************************
+ok: [managed-node-1] => {
+    "msg": "Environment is development"
+}
+ok: [managed-node-2] => {
+    "msg": "Environment is development"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml -vvv --limit managed-node-1 > /tmp/vvv.log; head -40 /tmp/vvv.log; echo '... (output truncated)'
+ansible-playbook [core 2.21.6]
+  config file = /ansible/lab2/ansible.cfg
+  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/local/lib/python3.12/site-packages/ansible
+  ansible collection location = /root/.ansible/collections:/usr/share/ansible/collections
+  executable location = /usr/local/bin/ansible-playbook
+  python version = 3.12.16 (main, Nov  5 2026, 07:58:20) [GCC 14.2.0] (/usr/local/bin/python3.12)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)
+Using /ansible/lab2/ansible.cfg as config file
+host_list declined parsing /ansible/lab2/inventory/hosts.ini as it did not pass its verify_file() method
+auto declined parsing /ansible/lab2/inventory/hosts.ini as it did not pass its verify_file() method
+yaml declined parsing /ansible/lab2/inventory/hosts.ini as it did not pass its verify_file() method
+Parsed /ansible/lab2/inventory/hosts.ini inventory source with ini plugin
+Skipping callback 'minimal', as we already have a stdout callback.
+Skipping callback 'oneline', as we already have a stdout callback.
+
+PLAYBOOK: 01-connectivity.yml **************************************************
+2 plays in playbooks/01-connectivity.yml
+
+PLAY [My First Ansible Playbook] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+task path: /ansible/lab2/playbooks/01-connectivity.yml:3
+<managed-node-1> ESTABLISH SSH CONNECTION FOR USER: root
+<managed-node-1> SSH: EXEC ssh -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'User="root"' -o ConnectTimeout=30 -o StrictHostKeyChecking=no -o 'ControlPath="/root/.ansible/cp/246815bf4b"' -o NumberOfPasswordPrompts=1 managed-node-1 '/bin/sh -c '"'"'echo ~root'"'"''
+<managed-node-1> (0, b'/root\n', b'')
+<managed-node-1> ESTABLISH SSH CONNECTION FOR USER: root
+<managed-node-1> SSH: EXEC ssh -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'User="root"' -o ConnectTimeout=30 -o StrictHostKeyChecking=no -o 'ControlPath="/root/.ansible/cp/246815bf4b"' -o NumberOfPasswordPrompts=1 managed-node-1 '/bin/sh -c '"'"'( umask 77 && mkdir -p "` echo /root/.ansible/tmp `"&& mkdir "` echo /root/.ansible/tmp/ansible-tmp-1795335965.8106945-1234-146185205349650 `" && echo ansible-tmp-1795335965.8106945-1234-146185205349650="` echo /root/.ansible/tmp/ansible-tmp-1795335965.8106945-1234-146185205349650 `" )'"'"''
+<managed-node-1> (0, b'ansible-tmp-1795335965.8106945-1234-146185205349650=/root/.ansible/tmp/ansible-tmp-1795335965.8106945-1234-146185205349650\n', b'')
+<managed-node-1> Attempting python interpreter discovery.
+<managed-node-1> ESTABLISH SSH CONNECTION FOR USER: root
+<managed-node-1> SSH: EXEC ssh -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'User="root"' -o ConnectTimeout=30 -o StrictHostKeyChecking=no -o 'ControlPath="/root/.ansible/cp/246815bf4b"' -o NumberOfPasswordPrompts=1 managed-node-1 '/bin/sh -c '"'"'echo FOUND; command -v '"'"'"'"'"'"'"'"'python3.14'"'"'"'"'"'"'"'"'; command -v '"'"'"'"'"'"'"'"'python3.13'"'"'"'"'"'"'"'"'; command -v '"'"'"'"'"'"'"'"'python3.12'"'"'"'"'"'"'"'"'; command -v '"'"'"'"'"'"'"'"'python3.11'"'"'"'"'"'"'"'"'; command -v '"'"'"'"'"'"'"'"'python3.10'"'"'"'"'"'"'"'"'; command -v '"'"'"'"'"'"'"'"'python3.9'"'"'"'"'"'"'"'"'; command -v '"'"'"'"'"'"'"'"'/usr/bin/python3'"'"'"'"'"'"'"'"'; command -v '"'"'"'"'"'"'"'"'python3'"'"'"'"'"'"'"'"'; echo ENDFOUND'"'"''
+<managed-node-1> (0, b'FOUND\n/usr/bin/python3.12\n/usr/bin/python3\n/usr/bin/python3\nENDFOUND\n', b'')
+Using module file /usr/local/lib/python3.12/site-packages/ansible/modules/setup.py
+<managed-node-1> PUT /root/.ansible/tmp/ansible-local-1228l46f1bpx/tmpx20g8a4f TO /root/.ansible/tmp/ansible-tmp-1795335965.8106945-1234-146185205349650/AnsiballZ_setup.py
+<managed-node-1> SSH: EXEC sftp -o BatchMode=no -b - -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'User="root"' -o ConnectTimeout=30 -o StrictHostKeyChecking=no -o 'ControlPath="/root/.ansible/cp/246815bf4b"' -o NumberOfPasswordPrompts=1 '[managed-node-1]'
+<managed-node-1> (0, b'sftp> put /root/.ansible/tmp/ansible-local-1228l46f1bpx/tmpx20g8a4f /root/.ansible/tmp/ansible-tmp-1795335965.8106945-1234-146185205349650/AnsiballZ_setup.py\n', b'')
+<managed-node-1> ESTABLISH SSH CONNECTION FOR USER: root
+<managed-node-1> SSH: EXEC ssh -C -o ControlMaster=auto -o ControlPersist=60s -o StrictHostKeyChecking=no -o 'User="root"' -o ConnectTimeout=30 -o StrictHostKeyChecking=no -o 'ControlPath="/root/.ansible/cp/246815bf4b"' -o NumberOfPasswordPrompts=1 managed-node-1 '/bin/sh -c '"'"'chmod u+rwx /root/.ansible/tmp/ansible-tmp-1795335965.8106945-1234-146185205349650/ /root/.ansible/tmp/ansible-tmp-1795335965.8106945-1234-146185205349650/AnsiballZ_setup.py'"'"''
+... (output truncated)
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml --syntax-check
+
+playbook: playbooks/01-connectivity.yml
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml --check
+
+PLAY [My First Ansible Playbook] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-3]
+ok: [managed-node-2]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [Display hostname] ********************************************************
+skipping: [managed-node-2]
+skipping: [managed-node-3]
+skipping: [managed-node-1]
+
+TASK [Display welcome message] *************************************************
+ok: [managed-node-1] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-2] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-3] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display environment] *****************************************************
+ok: [managed-node-1] => {
+    "msg": "Environment is development"
+}
+ok: [managed-node-2] => {
+    "msg": "Environment is development"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=6    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+managed-node-2             : ok=6    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+managed-node-3             : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml --check --diff
+
+PLAY [My First Ansible Playbook] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-3]
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Display hostname] ********************************************************
+skipping: [managed-node-2]
+skipping: [managed-node-1]
+skipping: [managed-node-3]
+
+TASK [Display welcome message] *************************************************
+ok: [managed-node-1] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-2] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-3] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display environment] *****************************************************
+ok: [managed-node-1] => {
+    "msg": "Environment is development"
+}
+ok: [managed-node-2] => {
+    "msg": "Environment is development"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=6    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+managed-node-2             : ok=6    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+managed-node-3             : ok=3    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml --limit managed-node-1
+
+PLAY [My First Ansible Playbook] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+
+TASK [Display hostname] ********************************************************
+ok: [managed-node-1]
+
+TASK [Display welcome message] *************************************************
+ok: [managed-node-1] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+
+TASK [Display environment] *****************************************************
+ok: [managed-node-1] => {
+    "msg": "Environment is development"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+

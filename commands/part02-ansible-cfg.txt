@@ -1,0 +1,4 @@
+# Part 2 - ansible.cfg
+cat ansible.cfg
+ansible --version
+ansible-config dump --only-changed

@@ -1,0 +1,8 @@
+# Step 10.1 - Collect facts
+ansible managed-node-1 -m setup | head -60
+ansible all -m setup -a "filter=ansible_hostname"
+ansible all -m setup -a "filter=ansible_distribution"
+# Step 10.2 - Use facts in a playbook
+ansible-playbook playbooks/02-facts.yml
+# Student Exercise 3 - Server report
+ansible-playbook playbooks/exercise3-server-report.yml

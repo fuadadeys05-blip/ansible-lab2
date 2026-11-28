@@ -1,0 +1,34 @@
+# Step 7.1 - Test connectivity
+ansible all -m ping
+# Step 7.2 - Execute commands on all servers
+ansible all -m command -a "hostname"
+ansible all -m command -a "uptime"
+ansible all -m command -a "df -h"
+ansible all -m command -a "free -m"
+# Step 7.3 - Execute commands on a particular group
+ansible webservers -m ping
+ansible dbservers -m ping
+# Step 7.4 - Execute commands on a specific server
+ansible managed-node-1 -m command -a "hostname"
+# Step 7.5 - Install packages using ad-hoc commands
+ansible webservers -m apt -a "name=nginx state=present update_cache=yes" -b
+# Step 7.6 - Create a directory
+ansible all -m file -a "path=/opt/devops state=directory mode=0755" -b
+# Step 7.7 - Copy a file
+ansible all -m copy -a "content='Welcome to Ansible Training' dest=/opt/devops/message.txt" -b
+# command vs shell - shell supports pipes
+ansible all -m shell -a "df -h | grep /dev"
+# ---------------- Student Exercise 2 ----------------
+# 1. Find hostname
+ansible all -m command -a "hostname"
+# 2. Find operating system version
+ansible all -m shell -a "grep PRETTY_NAME /etc/os-release"
+# 3. Find available disk space
+ansible all -m command -a "df -h /"
+# 4. Find memory utilization
+ansible all -m command -a "free -m"
+# 5. Create /opt/ansible-training
+ansible all -m file -a "path=/opt/ansible-training state=directory mode=0755" -b
+# 6 + 7. Create student.txt and write the student name inside it
+ansible all -m copy -a "content='Fuad' dest=/opt/ansible-training/student.txt mode=0644" -b
+ansible all -m command -a "cat /opt/ansible-training/student.txt"

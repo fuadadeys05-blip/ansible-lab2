@@ -1,0 +1,9 @@
+# Step 5.1 - Inventory file
+cat inventory/hosts.ini
+# Step 5.3 - Verify inventory
+ansible-inventory -i inventory/hosts.ini --list
+ansible-inventory -i inventory/hosts.ini --graph
+# Student Exercise 1 - Development, Testing and Production groups with two servers each
+cat inventory/exercise1-hosts.ini
+ansible-inventory -i inventory/exercise1-hosts.ini --graph
+ansible all -i inventory/exercise1-hosts.ini -m ping

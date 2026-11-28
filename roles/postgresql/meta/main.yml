@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  role_name: postgresql
+  namespace: fuad
+  author: Fuad
+  description: "Install PostgreSQL and create the application database and user"
+  company: DevOps Training Lab
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+  galaxy_tags:
+    - postgresql
+    - ubuntu
+
+dependencies: []

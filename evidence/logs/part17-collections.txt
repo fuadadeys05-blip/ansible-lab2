@@ -1,0 +1,157 @@
+# Step 26.1 - Install a collection
+root@ansible-control:/ansible/lab2# ansible-galaxy collection install ansible.posix
+Starting galaxy collection install process
+Nothing to do. All requested collections are already installed. If you want to reinstall them, consider using `--force`.
+
+# Step 26.2 - List installed collections
+root@ansible-control:/ansible/lab2# ansible-galaxy collection list ansible.posix
+
+# /usr/local/lib/python3.12/site-packages/ansible_collections
+Collection    Version
+------------- -------
+ansible.posix 2.2.2  
+
+root@ansible-control:/ansible/lab2# ansible-galaxy collection list | head -30
+[WARNING]: Collection at '/usr/local/lib/python3.12/site-packages/ansible/_internal/ansible_collections/ansible/_protomatter' does not have a MANIFEST.json file, nor has it galaxy.yml: cannot detect version.
+
+# /usr/local/lib/python3.12/site-packages/ansible/_internal/ansible_collections
+Collection                               Version
+---------------------------------------- -------
+ansible._protomatter                     *      
+
+# /usr/local/lib/python3.12/site-packages/ansible_collections
+Collection                               Version
+---------------------------------------- -------
+amazon.aws                               11.5.1 
+ansible.mariadb                          6.0.2  
+ansible.mysql                            5.2.0  
+ansible.netcommon                        8.7.1  
+ansible.posix                            2.2.2  
+ansible.utils                            6.1.1  
+ansible.windows                          3.9.2  
+arista.eos                               12.3.0 
+azure.azcollection                       3.21.0 
+check_point.mgmt                         6.9.0  
+chocolatey.chocolatey                    1.6.0  
+cisco.aci                                2.13.0 
+cisco.intersight                         2.23.0 
+cisco.ios                                11.6.0 
+cisco.iosxr                              12.5.0 
+cisco.meraki                             2.25.1 
+cisco.mso                                2.13.0 
+cisco.nxos                               11.2.0 
+cisco.ucs                                1.16.0 
+cloudscale_ch.cloud                      2.8.0  
+community.aws                            11.2.2 
+
+# Collections required by this project (also used by Semaphore)
+root@ansible-control:/ansible/lab2# cat collections/requirements.yml
+---
+collections:
+  - name: ansible.posix
+  - name: community.postgresql
+
+root@ansible-control:/ansible/lab2# ansible-galaxy collection install -r collections/requirements.yml
+Starting galaxy collection install process
+Nothing to do. All requested collections are already installed. If you want to reinstall them, consider using `--force`.
+
+# Step 26.3 - Use a collection module
+root@ansible-control:/ansible/lab2# cat playbooks/16-collections.yml
+---
+# PART 17 - Collections
+- name: Use modules from collections
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Install cron and acl packages
+      ansible.builtin.apt:
+        name:
+          - cron
+          - acl
+        state: present
+        update_cache: true
+
+    # The lab text shows "ansible.posix.cron", but the cron module is part of
+    # ansible.builtin (ansible.posix has no cron module), so the builtin one is used.
+    - name: Configure cron job
+      ansible.builtin.cron:
+        name: "Daily backup"
+        minute: "0"
+        hour: "2"
+        job: "/usr/local/bin/backup.sh"
+        state: present
+
+    - name: Give the devops user read access to /opt/devops (ansible.posix collection)
+      ansible.posix.acl:
+        path: /opt/devops
+        entity: devops
+        etype: user
+        permissions: rx
+        state: present
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/16-collections.yml
+
+PLAY [Use modules from collections] ********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-3]
+ok: [managed-node-2]
+
+TASK [Install cron and acl packages] *******************************************
+ok: [managed-node-3]
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+TASK [Configure cron job] ******************************************************
+changed: [managed-node-1]
+changed: [managed-node-3]
+changed: [managed-node-2]
+
+TASK [Give the devops user read access to /opt/devops (ansible.posix collection)] ***
+changed: [managed-node-1]
+changed: [managed-node-2]
+changed: [managed-node-3]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=4    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible all -m shell -a "crontab -l; getfacl /opt/devops"
+managed-node-2 | CHANGED | rc=0 >>
+#Ansible: Daily backup
+0 2 * * * /usr/local/bin/backup.sh
+# file: opt/devops
+# owner: devops
+# group: developers
+user::rwx
+user:devops:r-x
+group::r-x
+mask::r-x
+other::r-xgetfacl: Removing leading '/' from absolute path names
+managed-node-1 | CHANGED | rc=0 >>
+#Ansible: Daily backup
+0 2 * * * /usr/local/bin/backup.sh
+# file: opt/devops
+# owner: devops
+# group: developers
+user::rwx
+user:devops:r-x
+group::r-x
+mask::r-x
+other::r-xgetfacl: Removing leading '/' from absolute path names
+managed-node-3 | CHANGED | rc=0 >>
+#Ansible: Daily backup
+0 2 * * * /usr/local/bin/backup.sh
+# file: opt/devops
+# owner: devops
+# group: developers
+user::rwx
+user:devops:r-x
+group::r-x
+mask::r-x
+other::r-xgetfacl: Removing leading '/' from absolute path names
+

@@ -1,0 +1,5 @@
+# PART 20 - Jenkins pipeline file
+cat Jenkinsfile
+# The commands the pipeline runs in the Validate and Deploy stages (vault password supplied as a file)
+ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-playbook --syntax-check playbooks/site.yml
+ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-playbook playbooks/site.yml

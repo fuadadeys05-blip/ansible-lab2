@@ -1,0 +1,53 @@
+# PART 11 - Service management (start, stop, restart)
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/09-services.yml
+
+PLAY [Managing Linux Services] *************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Start Nginx] *************************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Stop Nginx] **************************************************************
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+TASK [Restart Nginx] ***********************************************************
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible webservers -m command -a "service nginx status"
+managed-node-1 | CHANGED | rc=0 >>
+ * nginx is running
+managed-node-2 | CHANGED | rc=0 >>
+ * nginx is running
+
+# Containers do not run systemd as PID 1, so systemctl is not available:
+root@ansible-control:/ansible/lab2# ansible webservers -m command -a "systemctl status nginx"
+[ERROR]: Task failed: Module failed: Error executing command: [Errno 2] No such file or directory: b'systemctl'
+Origin: <adhoc 'command' task>
+
+{'action': 'command', 'args': {'_raw_params': 'systemctl status nginx'}, 'timeout': 0, 'async_val': 0, 'poll': 15}
+
+managed-node-1 | FAILED | rc=2 >>
+Error executing command.
+managed-node-2 | FAILED | rc=2 >>
+Error executing command.
+
+# Validate Nginx as recommended by the lab
+root@ansible-control:/ansible/lab2# ansible webservers -m command -a "nginx -t"
+managed-node-1 | CHANGED | rc=0 >>
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+managed-node-2 | CHANGED | rc=0 >>
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+

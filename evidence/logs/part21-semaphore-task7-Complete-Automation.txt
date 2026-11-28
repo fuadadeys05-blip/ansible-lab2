@@ -1,0 +1,160 @@
+# Semaphore project: Ansible-Production-Automation
+# Template: Complete-Automation | Task #7 | Status: success | Started: 2026-11-22T08:40:52.115395958Z | Ended: 2026-11-22T08:41:26.475985668Z
+
+Task Complete-Automation added to queue
+Started task #7 of template 'Complete-Automation'
+
+Preparing: 7
+No /home/semaphore/ansible-lab2/playbooks/collections/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/playbooks/requirements.yml file found. Skip galaxy install process.
+
+Starting galaxy collection install process
+Process install dependency map
+Starting collection install process
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.2.2.tar.gz to /tmp/semaphore/project_1/repository_1_template_6_home/.ansible/tmp/ansible-local-738te9hfhlm/tmplqu15yxh/ansible-posix-2.2.2-_hl71z0k
+Installing 'ansible.posix:2.2.2' to '/tmp/semaphore/project_1/repository_1_template_6_home/.ansible/collections/ansible_collections/ansible/posix'
+ansible.posix:2.2.2 was installed successfully
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/community-postgresql-5.1.2.tar.gz to /tmp/semaphore/project_1/repository_1_template_6_home/.ansible/tmp/ansible-local-738te9hfhlm/tmplqu15yxh/community-postgresql-5.1.2-byik8lj8
+Installing 'community.postgresql:5.1.2' to '/tmp/semaphore/project_1/repository_1_template_6_home/.ansible/collections/ansible_collections/community/postgresql'
+community.postgresql:5.1.2 was installed successfully
+No /home/semaphore/ansible-lab2/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/playbooks/roles/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/playbooks/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/roles/requirements.yml file found. Skip galaxy install process.
+
+No /home/semaphore/ansible-lab2/requirements.yml file found. Skip galaxy install process.
+
+
+PLAY [Common configuration for all servers] ************************************
+
+TASK [Gathering Facts] *********************************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+[0;32mok: [managed-node-3][0m
+
+TASK [common : Install common packages] ****************************************
+[0;32mok: [managed-node-3][0m
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [common : Create developers group] ****************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-3][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [common : Create DevOps user] *********************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-3][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [common : Create application directories] *********************************
+[0;32mok: [managed-node-3] => (item={'path': '/opt/devops', 'mode': '0755'})[0m
+[0;32mok: [managed-node-1] => (item={'path': '/opt/devops', 'mode': '0755'})[0m
+[0;32mok: [managed-node-2] => (item={'path': '/opt/devops', 'mode': '0755'})[0m
+[0;32mok: [managed-node-1] => (item={'path': '/opt/application', 'mode': '0755'})[0m
+[0;32mok: [managed-node-3] => (item={'path': '/opt/application', 'mode': '0755'})[0m
+[0;32mok: [managed-node-2] => (item={'path': '/opt/application', 'mode': '0755'})[0m
+[0;32mok: [managed-node-1] => (item={'path': '/opt/application/config', 'mode': '0750'})[0m
+[0;32mok: [managed-node-3] => (item={'path': '/opt/application/config', 'mode': '0750'})[0m
+[0;32mok: [managed-node-2] => (item={'path': '/opt/application/config', 'mode': '0750'})[0m
+[0;32mok: [managed-node-3] => (item={'path': '/opt/application/logs', 'mode': '0775'})[0m
+[0;32mok: [managed-node-1] => (item={'path': '/opt/application/logs', 'mode': '0775'})[0m
+[0;32mok: [managed-node-2] => (item={'path': '/opt/application/logs', 'mode': '0775'})[0m
+[0;32mok: [managed-node-3] => (item={'path': '/opt/application/backup', 'mode': '0700'})[0m
+[0;32mok: [managed-node-1] => (item={'path': '/opt/application/backup', 'mode': '0700'})[0m
+[0;32mok: [managed-node-2] => (item={'path': '/opt/application/backup', 'mode': '0700'})[0m
+
+TASK [common : Create server information file] *********************************
+[0;32mok: [managed-node-3][0m
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [nginx : Install Nginx] ***************************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [nginx : Ensure Nginx configuration directory exists] *********************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [nginx : Ensure document root exists] *************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [nginx : Configure Nginx site using Jinja2 template] **********************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [nginx : Deploy customized HTML page] *************************************
+[0;33mchanged: [managed-node-1][0m
+[0;33mchanged: [managed-node-2][0m
+
+TASK [nginx : Validate Nginx configuration] ************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [nginx : Start and enable Nginx] ******************************************
+[0;32mok: [managed-node-1][0m
+[0;32mok: [managed-node-2][0m
+
+TASK [nginx : Display validation status] ***************************************
+[0;32mok: [managed-node-1] => {[0m
+[0;32m    "msg": "Nginx validation finished on managed-node-1"[0m
+[0;32m}[0m
+[0;32mok: [managed-node-2] => {[0m
+[0;32m    "msg": "Nginx validation finished on managed-node-2"[0m
+[0;32m}[0m
+
+PLAY [Configure Database Server] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+[0;32mok: [managed-node-3][0m
+
+TASK [postgresql : Install PostgreSQL packages] ********************************
+[0;32mok: [managed-node-3][0m
+
+TASK [postgresql : Find the installed PostgreSQL version] **********************
+[0;32mok: [managed-node-3][0m
+
+TASK [postgresql : Configure PostgreSQL listen address] ************************
+[0;32mok: [managed-node-3] => (item={'path': '/etc/postgresql/16', 'mode': '0755', 'isdir': True, 'ischr': False, 'isblk': False, 'isreg': False, 'isfifo': False, 'islnk': False, 'issock': False, 'uid': 102, 'gid': 104, 'size': 4096, 'inode': 390644, 'dev': 92, 'nlink': 3, 'atime': 1795336403.1737301, 'mtime': 1795336402.0816255, 'ctime': 1795336402.0816255, 'gr_name': 'postgres', 'pw_name': 'postgres', 'wusr': True, 'rusr': True, 'xusr': True, 'wgrp': False, 'rgrp': True, 'xgrp': True, 'woth': False, 'roth': True, 'xoth': True, 'isuid': False, 'isgid': False})[0m
+
+TASK [postgresql : Start and enable PostgreSQL] ********************************
+[0;32mok: [managed-node-3][0m
+
+TASK [postgresql : Apply configuration changes before creating the database] ***
+
+TASK [postgresql : Create database user] ***************************************
+[0;32mok: [managed-node-3][0m
+
+TASK [postgresql : Create application database] ********************************
+[0;32mok: [managed-node-3][0m
+
+TASK [postgresql : Display database status] ************************************
+[0;32mok: [managed-node-3] => {[0m
+[0;32m    "msg": "Database tasks finished on managed-node-3"[0m
+[0;32m}[0m
+
+TASK [postgresql : Check PostgreSQL version] ***********************************
+[0;32mok: [managed-node-3][0m
+
+TASK [postgresql : Display PostgreSQL version] *********************************
+[0;32mok: [managed-node-3] => {[0m
+[0;32m    "msg": "psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)"[0m
+[0;32m}[0m
+
+PLAY RECAP *********************************************************************
+[0;33mmanaged-node-1[0m             : [0;32mok=15  [0m [0;33mchanged=1   [0m unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+[0;33mmanaged-node-2[0m             : [0;32mok=15  [0m [0;33mchanged=1   [0m unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+[0;32mmanaged-node-3[0m             : [0;32mok=16  [0m changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

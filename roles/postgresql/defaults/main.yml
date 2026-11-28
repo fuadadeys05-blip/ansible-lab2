@@ -1,0 +1,15 @@
+---
+# Default variables for the postgresql role
+postgresql_packages:
+  - postgresql
+  - postgresql-contrib
+  - python3-psycopg2
+  - acl
+
+postgresql_service_name: postgresql
+postgresql_listen_addresses: localhost
+postgresql_db_name: appdb
+
+# Credentials come from the encrypted vault file (vault/secrets.yml)
+postgresql_db_user: "{{ db_username }}"
+postgresql_db_password: "{{ db_password }}"

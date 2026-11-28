@@ -1,0 +1,30 @@
+---
+# PART 8 - Handlers and Notifications
+- name: Handler Example
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+
+    - name: Update Nginx configuration
+      ansible.builtin.copy:
+        content: |
+          server {
+              listen 80 default_server;
+              server_name _;
+              root /var/www/html;
+          }
+        dest: /etc/nginx/sites-available/default
+        mode: '0644'
+      notify: Restart Nginx
+
+  handlers:
+    - name: Restart Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

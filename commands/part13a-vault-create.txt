@@ -1,0 +1,5 @@
+# Step 20.1 - Create the encrypted file (content entered in the editor):
+printf 'db_username: admin\ndb_password: MyDatabaseSecret@123\napi_token: my-secret-api-token\n' > /tmp/secrets-content.yml
+script -qec 'EDITOR="cp /tmp/secrets-content.yml" ansible-vault create vault/secrets.yml --vault-password-file /root/.vault_pass.txt' /dev/null && rm /tmp/secrets-content.yml && echo "vault/secrets.yml created"
+# Save the encrypted file to the project folder on the host
+mkdir -p /workspace/vault && cp vault/secrets.yml /workspace/vault/secrets.yml

@@ -1,0 +1,5 @@
+# PART 7 - Conditionals and Loops
+ansible-playbook playbooks/06-conditions-loops.yml
+# Student Exercise 4
+ansible-playbook playbooks/exercise4-conditions-loops.yml
+ansible webservers -m shell -a "id fuad; ls /opt/exercise4; cat /opt/exercise4/ubuntu-only.txt"

@@ -1,0 +1,13 @@
+# Section 23 - Delegation
+ansible-playbook playbooks/14-delegation.yml
+# Section 24 - Parallel execution (forks = 10 in ansible.cfg) and rolling deployment (serial: 1)
+grep forks ansible.cfg
+ansible-playbook playbooks/15-parallel-serial.yml
+ansible-playbook playbooks/15-parallel-serial.yml --forks 1
+# Section 25 - Idempotency: run the same playbook twice (second run reports ok, changed=0)
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt
+# Dry run
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt --check
+# Show differences: change the environment name to see what WOULD change (nothing is changed)
+ansible-playbook playbooks/site.yml --vault-password-file /root/.vault_pass.txt --check --diff -e "environment_name=staging" --limit managed-node-1

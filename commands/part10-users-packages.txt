@@ -1,0 +1,7 @@
+# Section 16 - User management
+ansible-playbook playbooks/03-users.yml
+ansible all -m command -a "id devops"
+ansible all -m shell -a "id olduser || echo 'olduser removed'"
+# Section 17 - Package management
+ansible-playbook playbooks/04-packages.yml
+ansible webservers -m shell -a "dpkg -l nginx git curl | grep ^ii"

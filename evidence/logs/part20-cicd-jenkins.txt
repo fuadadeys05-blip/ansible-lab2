@@ -1,0 +1,170 @@
+# PART 20 - Jenkins pipeline file
+root@ansible-control:/ansible/lab2# cat Jenkinsfile
+pipeline {
+    agent any
+
+    environment {
+        // Vault password stored in Jenkins as a "Secret file" credential (never in Git)
+        ANSIBLE_VAULT_PASSWORD_FILE = credentials('ansible-vault-password')
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/fuadadeys05-blip/ansible-lab2.git'
+            }
+        }
+
+        stage('Validate') {
+            steps {
+                sh 'ansible-playbook --syntax-check playbooks/site.yml'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh 'ansible-playbook playbooks/site.yml'
+            }
+        }
+    }
+}
+
+# The commands the pipeline runs in the Validate and Deploy stages (vault password supplied as a file)
+root@ansible-control:/ansible/lab2# ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-playbook --syntax-check playbooks/site.yml
+
+playbook: playbooks/site.yml
+
+root@ansible-control:/ansible/lab2# ANSIBLE_VAULT_PASSWORD_FILE=/root/.vault_pass.txt ansible-playbook playbooks/site.yml
+
+PLAY [Common configuration for all servers] ************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-3]
+ok: [managed-node-1]
+
+TASK [common : Install common packages] ****************************************
+ok: [managed-node-2]
+ok: [managed-node-3]
+ok: [managed-node-1]
+
+TASK [common : Create developers group] ****************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+ok: [managed-node-3]
+
+TASK [common : Create DevOps user] *********************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [common : Create application directories] *********************************
+ok: [managed-node-2] => (item={'path': '/opt/devops', 'mode': '0755'})
+ok: [managed-node-3] => (item={'path': '/opt/devops', 'mode': '0755'})
+ok: [managed-node-1] => (item={'path': '/opt/devops', 'mode': '0755'})
+ok: [managed-node-2] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-3] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-1] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-2] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-3] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-1] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-3] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-2] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-1] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-3] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+ok: [managed-node-1] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+ok: [managed-node-2] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+
+TASK [common : Create server information file] *********************************
+ok: [managed-node-1]
+ok: [managed-node-3]
+ok: [managed-node-2]
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Install Nginx] ***************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Ensure Nginx configuration directory exists] *********************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Ensure document root exists] *************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Configure Nginx site using Jinja2 template] **********************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Deploy customized HTML page] *************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Validate Nginx configuration] ************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Start and enable Nginx] ******************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Display validation status] ***************************************
+ok: [managed-node-1] => {
+    "msg": "Nginx validation finished on managed-node-1"
+}
+ok: [managed-node-2] => {
+    "msg": "Nginx validation finished on managed-node-2"
+}
+
+PLAY [Configure Database Server] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+
+TASK [postgresql : Install PostgreSQL packages] ********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Find the installed PostgreSQL version] **********************
+ok: [managed-node-3]
+
+TASK [postgresql : Configure PostgreSQL listen address] ************************
+ok: [managed-node-3] => (item={'path': '/etc/postgresql/16', 'mode': '0755', 'isdir': True, 'ischr': False, 'isblk': False, 'isreg': False, 'isfifo': False, 'islnk': False, 'issock': False, 'uid': 102, 'gid': 104, 'size': 4096, 'inode': 390644, 'dev': 92, 'nlink': 3, 'atime': 1795336403.1737301, 'mtime': 1795336402.0816255, 'ctime': 1795336402.0816255, 'gr_name': 'postgres', 'pw_name': 'postgres', 'wusr': True, 'rusr': True, 'xusr': True, 'wgrp': False, 'rgrp': True, 'xgrp': True, 'woth': False, 'roth': True, 'xoth': True, 'isuid': False, 'isgid': False, 'blocks': 8, 'disk_usage_bytes': 4096})
+
+TASK [postgresql : Start and enable PostgreSQL] ********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Apply configuration changes before creating the database] ***
+
+TASK [postgresql : Create database user] ***************************************
+ok: [managed-node-3]
+
+TASK [postgresql : Create application database] ********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Display database status] ************************************
+ok: [managed-node-3] => {
+    "msg": "Database tasks finished on managed-node-3"
+}
+
+TASK [postgresql : Check PostgreSQL version] ***********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Display PostgreSQL version] *********************************
+ok: [managed-node-3] => {
+    "msg": "psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=16   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+

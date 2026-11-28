@@ -1,0 +1,170 @@
+# PART 5 - Variables (play vars, group_vars, vars_files, host_vars, registered variables, facts)
+root@ansible-control:/ansible/lab2# cat inventory/group_vars/webservers.yml
+---
+nginx_package: nginx
+web_directory: /var/www/html
+web_port: 80
+environment_name: development
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/variables.yml
+
+PLAY [Ansible Variables Lab] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display package name] ****************************************************
+ok: [managed-node-1] => {
+    "msg": "Package name is nginx"
+}
+ok: [managed-node-2] => {
+    "msg": "Package name is nginx"
+}
+
+TASK [Display directory] *******************************************************
+ok: [managed-node-1] => {
+    "msg": "Directory is /opt/devops"
+}
+ok: [managed-node-2] => {
+    "msg": "Directory is /opt/devops"
+}
+
+TASK [Display application] *****************************************************
+ok: [managed-node-1] => {
+    "msg": "Application is MyWebApplication"
+}
+ok: [managed-node-2] => {
+    "msg": "Application is MyWebApplication"
+}
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Display configuration] ***************************************************
+ok: [managed-node-1] => {
+    "msg": "Installing nginx on development"
+}
+ok: [managed-node-2] => {
+    "msg": "Installing nginx on development"
+}
+
+PLAY [Variable files and host variables] ***************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display value from vars_files] *******************************************
+ok: [managed-node-1] => {
+    "msg": "DevOps Training Portal version 1.0"
+}
+ok: [managed-node-2] => {
+    "msg": "DevOps Training Portal version 1.0"
+}
+ok: [managed-node-3] => {
+    "msg": "DevOps Training Portal version 1.0"
+}
+
+TASK [Display value from host_vars] ********************************************
+ok: [managed-node-1] => {
+    "msg": "managed-node-1 is the Web Server 1"
+}
+ok: [managed-node-2] => {
+    "msg": "managed-node-2 is the Web Server 2"
+}
+ok: [managed-node-3] => {
+    "msg": "managed-node-3 is the Database Server"
+}
+
+PLAY [Registered Variables] ****************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Get hostname] ************************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display hostname] ********************************************************
+ok: [managed-node-1] => {
+    "hostname_output.stdout": "managed-node-1"
+}
+ok: [managed-node-2] => {
+    "hostname_output.stdout": "managed-node-2"
+}
+
+TASK [Display a fact (ansible_facts)] ******************************************
+ok: [managed-node-1] => {
+    "msg": "OS family is Debian"
+}
+ok: [managed-node-2] => {
+    "msg": "OS family is Debian"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=13   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=13   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=3    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+# Step 9.3 - Pass variables through the command line (extra vars)
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/01-connectivity.yml -e "environment_name=production"
+
+PLAY [My First Ansible Playbook] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-3]
+ok: [managed-node-1]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [Display hostname] ********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+ok: [managed-node-3]
+
+TASK [Display welcome message] *************************************************
+ok: [managed-node-1] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-2] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+ok: [managed-node-3] => {
+    "msg": "Welcome to Ansible Automation Training"
+}
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Check connectivity] ******************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display environment] *****************************************************
+ok: [managed-node-1] => {
+    "msg": "Environment is production"
+}
+ok: [managed-node-2] => {
+    "msg": "Environment is production"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=7    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=4    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+

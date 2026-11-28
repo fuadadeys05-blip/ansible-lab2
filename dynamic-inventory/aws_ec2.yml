@@ -1,0 +1,18 @@
+# PART 18 - AWS EC2 dynamic inventory
+# Requires: ansible-galaxy collection install amazon.aws
+#           pip install boto3 botocore
+#           valid AWS credentials (environment variables or ~/.aws/credentials)
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - ap-south-1
+
+filters:
+  instance-state-name: running
+
+hostnames:
+  - private-ip-address
+
+keyed_groups:
+  - key: tags.Environment
+    prefix: env

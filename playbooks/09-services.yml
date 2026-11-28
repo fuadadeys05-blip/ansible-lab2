@@ -1,0 +1,22 @@
+---
+# PART 11 - Service Management
+- name: Managing Linux Services
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Start Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Stop Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+
+    - name: Restart Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

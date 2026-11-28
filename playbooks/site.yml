@@ -1,0 +1,27 @@
+---
+# PART 22 - Capstone: complete web application infrastructure automation
+# Run: ansible-playbook playbooks/site.yml --ask-vault-pass
+
+- name: Common configuration for all servers
+  hosts: production
+  become: true
+
+  roles:
+    - common
+
+- name: Configure Web Servers
+  hosts: webservers
+  become: true
+
+  roles:
+    - nginx
+
+- name: Configure Database Server
+  hosts: dbservers
+  become: true
+
+  vars_files:
+    - ../vault/secrets.yml
+
+  roles:
+    - postgresql

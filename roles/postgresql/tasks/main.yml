@@ -1,0 +1,85 @@
+---
+# Install PostgreSQL and create the application database and user
+
+- name: Install PostgreSQL packages
+  ansible.builtin.apt:
+    name: "{{ postgresql_packages }}"
+    state: present
+    update_cache: true
+  tags:
+    - install
+
+- name: Find the installed PostgreSQL version
+  ansible.builtin.find:
+    paths: /etc/postgresql
+    file_type: directory
+  register: postgresql_version_dirs
+  tags:
+    - config
+
+- name: Configure PostgreSQL listen address
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ item.path | basename }}/main/postgresql.conf"
+    regexp: "^#?listen_addresses"
+    line: "listen_addresses = '{{ postgresql_listen_addresses }}'"
+  loop: "{{ postgresql_version_dirs.files }}"
+  notify: Restart PostgreSQL
+  tags:
+    - config
+
+- name: Start and enable PostgreSQL
+  ansible.builtin.service:
+    name: "{{ postgresql_service_name }}"
+    state: started
+    enabled: true
+  tags:
+    - service
+
+- name: Apply configuration changes before creating the database
+  ansible.builtin.meta: flush_handlers
+
+- name: Create database user and database
+  become: true
+  become_user: postgres
+  tags:
+    - database
+  block:
+    - name: Create database user
+      community.postgresql.postgresql_user:
+        name: "{{ postgresql_db_user }}"
+        password: "{{ postgresql_db_password }}"
+        state: present
+      no_log: true
+
+    - name: Create application database
+      community.postgresql.postgresql_db:
+        name: "{{ postgresql_db_name }}"
+        owner: "{{ postgresql_db_user }}"
+        state: present
+
+  rescue:
+    - name: Report database setup failure
+      ansible.builtin.debug:
+        msg: "Database setup failed on {{ inventory_hostname }}. Check that PostgreSQL is running."
+
+    - name: Stop the deployment for this server
+      ansible.builtin.fail:
+        msg: "PostgreSQL configuration failed"
+
+  always:
+    - name: Display database status
+      ansible.builtin.debug:
+        msg: "Database tasks finished on {{ inventory_hostname }}"
+
+- name: Check PostgreSQL version
+  ansible.builtin.command: psql --version
+  register: postgresql_version
+  changed_when: false
+  tags:
+    - validate
+
+- name: Display PostgreSQL version
+  ansible.builtin.debug:
+    msg: "{{ postgresql_version.stdout }}"
+  tags:
+    - validate

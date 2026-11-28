@@ -1,0 +1,6 @@
+---
+- name: Test the common role
+  hosts: localhost
+  remote_user: root
+  roles:
+    - common

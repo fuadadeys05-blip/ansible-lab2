@@ -1,0 +1,71 @@
+---
+# PART 7 - Conditions and Loops
+
+# Section 11 - Conditionals
+- name: Conditional Execution
+  hosts: all
+
+  tasks:
+    - name: Check operating system
+      ansible.builtin.debug:
+        msg: "This server is running Ubuntu"
+      when: ansible_distribution == "Ubuntu"
+
+    - name: Debian family check
+      ansible.builtin.debug:
+        msg: "This server belongs to the Debian family"
+      when: ansible_os_family == "Debian"
+
+    - name: Memory check
+      ansible.builtin.debug:
+        msg: "This server has more than 500 MB of memory"
+      when: ansible_memory_mb.real.total > 500
+
+    # Step 11.1 - Multiple conditions
+    - name: Execute production task
+      ansible.builtin.debug:
+        msg: "Production server detected"
+      when:
+        - environment_name == "production"
+        - ansible_distribution == "Ubuntu"
+
+# Section 12 - Loops
+- name: Install Multiple Packages
+  hosts: webservers
+  become: true
+
+  tasks:
+    # Step 12.1 - Install multiple packages
+    - name: Install required packages
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: present
+        update_cache: true
+      loop:
+        - nginx
+        - curl
+        - git
+        - vim
+        - wget
+
+    # Step 12.2 - Create multiple users
+    - name: Create multiple users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        state: present
+      loop:
+        - devops
+        - developer
+        - tester
+
+    # Step 12.3 - Create multiple directories
+    - name: Create application directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - /opt/application
+        - /opt/application/logs
+        - /opt/application/config
+        - /opt/application/backup

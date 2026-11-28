@@ -1,0 +1,11 @@
+# Step 19.1 - Create roles (this is how roles/common, roles/nginx and roles/postgresql were generated)
+cd /tmp && rm -rf roles-demo && mkdir roles-demo && cd roles-demo && ansible-galaxy role init roles/common && ansible-galaxy role init roles/nginx && ansible-galaxy role init roles/postgresql
+find roles -maxdepth 2 | sort
+# Step 19.2 / 19.3 / 19.5 - Role tasks and role variables
+cat roles/common/tasks/main.yml
+cat roles/nginx/defaults/main.yml
+cat roles/nginx/tasks/main.yml
+cat roles/nginx/handlers/main.yml
+# Step 19.4 - Execute roles through a playbook
+cat playbooks/10-roles.yml
+ansible-playbook playbooks/10-roles.yml

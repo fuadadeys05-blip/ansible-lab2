@@ -1,0 +1,12 @@
+# Step 26.1 - Install a collection
+ansible-galaxy collection install ansible.posix
+# Step 26.2 - List installed collections
+ansible-galaxy collection list ansible.posix
+ansible-galaxy collection list | head -30
+# Collections required by this project (also used by Semaphore)
+cat collections/requirements.yml
+ansible-galaxy collection install -r collections/requirements.yml
+# Step 26.3 - Use a collection module
+cat playbooks/16-collections.yml
+ansible-playbook playbooks/16-collections.yml
+ansible all -m shell -a "crontab -l; getfacl /opt/devops"

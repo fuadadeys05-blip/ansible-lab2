@@ -1,0 +1,25 @@
+---
+# PART 10 - Section 17: Package Management
+- name: Package Management
+  hosts: webservers
+  become: true
+
+  tasks:
+    - name: Install packages
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - git
+          - curl
+        state: present
+        update_cache: true
+
+    - name: Remove Apache
+      ansible.builtin.apt:
+        name: apache2
+        state: absent
+
+    - name: Update installed packages
+      ansible.builtin.apt:
+        upgrade: "yes"
+        update_cache: true

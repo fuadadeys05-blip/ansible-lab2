@@ -1,0 +1,13 @@
+---
+# PART 13 - Step 20.5: Use Vault variables in a playbook
+- name: Ansible Vault Example
+  hosts: dbservers
+
+  vars_files:
+    - ../vault/secrets.yml
+
+  tasks:
+    - name: Display database username
+      ansible.builtin.debug:
+        msg: "Database user is {{ db_username }}"
+      no_log: true

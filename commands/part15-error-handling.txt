@@ -1,0 +1,2 @@
+# PART 15 - ignore_errors, failed_when, changed_when, block / rescue / always
+ansible-playbook playbooks/13-error-handling.yml

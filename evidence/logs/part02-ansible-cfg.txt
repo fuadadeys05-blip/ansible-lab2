@@ -1,0 +1,40 @@
+# Part 2 - ansible.cfg
+root@ansible-control:/ansible/lab2# cat ansible.cfg
+[defaults]
+inventory = ./inventory/hosts.ini
+remote_user = root
+host_key_checking = False
+forks = 10
+timeout = 30
+retry_files_enabled = False
+interpreter_python = auto_silent
+roles_path = ./roles
+
+[privilege_escalation]
+become = False
+
+root@ansible-control:/ansible/lab2# ansible --version
+ansible [core 2.21.6]
+  config file = /ansible/lab2/ansible.cfg
+  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/local/lib/python3.12/site-packages/ansible
+  ansible collection location = /root/.ansible/collections:/usr/share/ansible/collections
+  executable location = /usr/local/bin/ansible
+  python version = 3.12.16 (main, Nov  5 2026, 07:58:20) [GCC 14.2.0] (/usr/local/bin/python3.12)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)
+
+root@ansible-control:/ansible/lab2# ansible-config dump --only-changed
+CONFIG_FILE() = /ansible/lab2/ansible.cfg
+DEFAULT_BECOME(/ansible/lab2/ansible.cfg) = False
+DEFAULT_FORKS(/ansible/lab2/ansible.cfg) = 10
+DEFAULT_HOST_LIST(/ansible/lab2/ansible.cfg) = ['/ansible/lab2/inventory/hosts.ini']
+DEFAULT_REMOTE_USER(/ansible/lab2/ansible.cfg) = root
+DEFAULT_ROLES_PATH(/ansible/lab2/ansible.cfg) = ['/ansible/lab2/roles']
+DEFAULT_TIMEOUT(/ansible/lab2/ansible.cfg) = 30
+HOST_KEY_CHECKING(/ansible/lab2/ansible.cfg) = False
+INTERPRETER_PYTHON(/ansible/lab2/ansible.cfg) = auto_silent
+RETRY_FILES_ENABLED(/ansible/lab2/ansible.cfg) = False
+
+GALAXY_SERVERS:
+

@@ -1,0 +1,18 @@
+# Step 20.2 - View encrypted file (only encrypted content is visible)
+cat vault/secrets.yml
+# ansible-vault view
+ansible-vault view vault/secrets.yml --vault-password-file /root/.vault_pass.txt
+# Step 20.3 - Edit encrypted file (editor opens the decrypted content; "cat" is used as editor here)
+script -qec "EDITOR=cat ansible-vault edit vault/secrets.yml --vault-password-file /root/.vault_pass.txt" /dev/null
+# Step 20.4 - Decrypt file, then encrypt it again (keep secrets encrypted)
+cp vault/secrets.yml /tmp/secrets-copy.yml
+ansible-vault decrypt /tmp/secrets-copy.yml --vault-password-file /root/.vault_pass.txt && cat /tmp/secrets-copy.yml
+ansible-vault encrypt /tmp/secrets-copy.yml --vault-password-file /root/.vault_pass.txt && head -2 /tmp/secrets-copy.yml
+# ansible-vault rekey - change Vault password (on the copy)
+printf 'NewPassword@456\n' > /tmp/new_vault_pass.txt
+ansible-vault rekey /tmp/secrets-copy.yml --vault-password-file /root/.vault_pass.txt --new-vault-password-file /tmp/new_vault_pass.txt
+ansible-vault view /tmp/secrets-copy.yml --vault-password-file /tmp/new_vault_pass.txt
+rm -f /tmp/secrets-copy.yml /tmp/new_vault_pass.txt
+# Step 20.5 - Use Vault variables in a playbook (password typed at the prompt)
+ansible-playbook playbooks/11-vault.yml --ask-vault-pass < /root/.vault_pass.txt
+ansible-playbook playbooks/site.yml --ask-vault-pass < /root/.vault_pass.txt

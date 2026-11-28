@@ -1,0 +1,43 @@
+---
+# PART 15 - Error Handling
+- name: Ignore errors and failure conditions
+  hosts: webservers
+
+  tasks:
+    # Step 22.1 - Ignore errors
+    - name: Execute command
+      ansible.builtin.command: /bin/false
+      changed_when: false
+      ignore_errors: true  # noqa: ignore-errors
+
+    # Step 22.2 - Define failure conditions
+    - name: Check application response
+      ansible.builtin.command: /usr/bin/curl -s http://localhost  # noqa: command-instead-of-module
+      register: app_response
+      failed_when: app_response.rc != 0
+      changed_when: false
+
+# Step 22.3 - block, rescue and always
+- name: Error Handling Example
+  hosts: webservers
+
+  tasks:
+    - name: Application deployment
+      block:
+        - name: Simulate deployment failure
+          ansible.builtin.command: /bin/false
+          changed_when: false
+
+        - name: Deployment completed
+          ansible.builtin.debug:
+            msg: "Deployment successful"
+
+      rescue:
+        - name: Handle deployment failure
+          ansible.builtin.debug:
+            msg: "Deployment failed. Running recovery tasks."
+
+      always:
+        - name: Display final status
+          ansible.builtin.debug:
+            msg: "Deployment process completed."

@@ -1,0 +1,209 @@
+# Step 20.2 - View encrypted file (only encrypted content is visible)
+root@ansible-control:/ansible/lab2# cat vault/secrets.yml
+$ANSIBLE_VAULT;1.1;AES256
+66333561353939303630366537333165356437376632643865336438643665346364316261643735
+3334346635376638363131336263333830306339363661310a643561663538663166613164623335
+38386366666639666461663631356665656238646137316637336336633363333262383962386535
+6235353533366264660a623238386237396237333235353635613566373265366637303166643438
+63653938633734316534303632366332653238353037633637313731366338323036613363633064
+38663864393439306563316364373066346139366232303862333162643766343434333162316637
+65363037366261303861623566303137613561336539323661613631616634633433663230393435
+30323337613266613733306138333031623636386463323833653364356461633130366530626636
+3334
+
+# ansible-vault view
+root@ansible-control:/ansible/lab2# ansible-vault view vault/secrets.yml --vault-password-file /root/.vault_pass.txt
+db_username: admin
+db_password: MyDatabaseSecret@123
+api_token: my-secret-api-token
+
+# Step 20.3 - Edit encrypted file (editor opens the decrypted content; "cat" is used as editor here)
+root@ansible-control:/ansible/lab2# script -qec "EDITOR=cat ansible-vault edit vault/secrets.yml --vault-password-file /root/.vault_pass.txt" /dev/null
+db_username: admin
+db_password: MyDatabaseSecret@123
+api_token: my-secret-api-token
+
+# Step 20.4 - Decrypt file, then encrypt it again (keep secrets encrypted)
+root@ansible-control:/ansible/lab2# cp vault/secrets.yml /tmp/secrets-copy.yml
+
+root@ansible-control:/ansible/lab2# ansible-vault decrypt /tmp/secrets-copy.yml --vault-password-file /root/.vault_pass.txt && cat /tmp/secrets-copy.yml
+db_username: admin
+db_password: MyDatabaseSecret@123
+api_token: my-secret-api-token
+
+root@ansible-control:/ansible/lab2# ansible-vault encrypt /tmp/secrets-copy.yml --vault-password-file /root/.vault_pass.txt && head -2 /tmp/secrets-copy.yml
+$ANSIBLE_VAULT;1.1;AES256
+38366637363365383438336134343938313964326433636331313034316331663830313634366239
+
+# ansible-vault rekey - change Vault password (on the copy)
+root@ansible-control:/ansible/lab2# printf 'NewPassword@456\n' > /tmp/new_vault_pass.txt
+
+root@ansible-control:/ansible/lab2# ansible-vault rekey /tmp/secrets-copy.yml --vault-password-file /root/.vault_pass.txt --new-vault-password-file /tmp/new_vault_pass.txt
+Rekey successful
+
+root@ansible-control:/ansible/lab2# ansible-vault view /tmp/secrets-copy.yml --vault-password-file /tmp/new_vault_pass.txt
+db_username: admin
+db_password: MyDatabaseSecret@123
+api_token: my-secret-api-token
+
+root@ansible-control:/ansible/lab2# rm -f /tmp/secrets-copy.yml /tmp/new_vault_pass.txt
+
+# Step 20.5 - Use Vault variables in a playbook (password typed at the prompt)
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/11-vault.yml --ask-vault-pass < /root/.vault_pass.txt
+/usr/local/lib/python3.12/getpass.py:91: GetPassWarning: Can not control echo on the terminal.
+  passwd = fallback_getpass(prompt, stream)
+Warning: Password input may be echoed.
+Vault password: 
+
+PLAY [Ansible Vault Example] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+
+TASK [Display database username] ***********************************************
+ok: [managed-node-3]
+
+PLAY RECAP *********************************************************************
+managed-node-3             : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/site.yml --ask-vault-pass < /root/.vault_pass.txt
+/usr/local/lib/python3.12/getpass.py:91: GetPassWarning: Can not control echo on the terminal.
+  passwd = fallback_getpass(prompt, stream)
+Warning: Password input may be echoed.
+Vault password: 
+
+PLAY [Common configuration for all servers] ************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [common : Install common packages] ****************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+changed: [managed-node-3]
+
+TASK [common : Create developers group] ****************************************
+ok: [managed-node-3]
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [common : Create DevOps user] *********************************************
+ok: [managed-node-1]
+ok: [managed-node-3]
+ok: [managed-node-2]
+
+TASK [common : Create application directories] *********************************
+ok: [managed-node-1] => (item={'path': '/opt/devops', 'mode': '0755'})
+changed: [managed-node-3] => (item={'path': '/opt/devops', 'mode': '0755'})
+ok: [managed-node-2] => (item={'path': '/opt/devops', 'mode': '0755'})
+changed: [managed-node-3] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-1] => (item={'path': '/opt/application', 'mode': '0755'})
+ok: [managed-node-2] => (item={'path': '/opt/application', 'mode': '0755'})
+changed: [managed-node-3] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-1] => (item={'path': '/opt/application/config', 'mode': '0750'})
+ok: [managed-node-2] => (item={'path': '/opt/application/config', 'mode': '0750'})
+changed: [managed-node-3] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-2] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+ok: [managed-node-1] => (item={'path': '/opt/application/logs', 'mode': '0775'})
+changed: [managed-node-3] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+ok: [managed-node-2] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+ok: [managed-node-1] => (item={'path': '/opt/application/backup', 'mode': '0700'})
+
+TASK [common : Create server information file] *********************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+changed: [managed-node-3]
+
+PLAY [Configure Web Servers] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [nginx : Install Nginx] ***************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [nginx : Ensure Nginx configuration directory exists] *********************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Ensure document root exists] *************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Configure Nginx site using Jinja2 template] **********************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Deploy customized HTML page] *************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Validate Nginx configuration] ************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [nginx : Start and enable Nginx] ******************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [nginx : Display validation status] ***************************************
+ok: [managed-node-1] => {
+    "msg": "Nginx validation finished on managed-node-1"
+}
+ok: [managed-node-2] => {
+    "msg": "Nginx validation finished on managed-node-2"
+}
+
+PLAY [Configure Database Server] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+
+TASK [postgresql : Install PostgreSQL packages] ********************************
+changed: [managed-node-3]
+
+TASK [postgresql : Find the installed PostgreSQL version] **********************
+ok: [managed-node-3]
+
+TASK [postgresql : Configure PostgreSQL listen address] ************************
+changed: [managed-node-3] => (item={'path': '/etc/postgresql/16', 'mode': '0755', 'isdir': True, 'ischr': False, 'isblk': False, 'isreg': False, 'isfifo': False, 'islnk': False, 'issock': False, 'uid': 102, 'gid': 104, 'size': 4096, 'inode': 390644, 'dev': 92, 'nlink': 3, 'atime': 1795336403.1737301, 'mtime': 1795336402.0816255, 'ctime': 1795336402.0816255, 'gr_name': 'postgres', 'pw_name': 'postgres', 'wusr': True, 'rusr': True, 'xusr': True, 'wgrp': False, 'rgrp': True, 'xgrp': True, 'woth': False, 'roth': True, 'xoth': True, 'isuid': False, 'isgid': False, 'blocks': 8, 'disk_usage_bytes': 4096})
+
+TASK [postgresql : Start and enable PostgreSQL] ********************************
+changed: [managed-node-3]
+
+TASK [postgresql : Apply configuration changes before creating the database] ***
+
+RUNNING HANDLER [postgresql : Restart PostgreSQL] ******************************
+changed: [managed-node-3]
+
+TASK [postgresql : Create database user] ***************************************
+[WARNING]: Module remote_tmp /var/lib/postgresql/.ansible/tmp did not exist and was created with a mode of 0700, this may cause issues when running as another user. To avoid this, create the remote_tmp dir with the correct permissions manually
+changed: [managed-node-3]
+
+TASK [postgresql : Create application database] ********************************
+changed: [managed-node-3]
+
+TASK [postgresql : Display database status] ************************************
+ok: [managed-node-3] => {
+    "msg": "Database tasks finished on managed-node-3"
+}
+
+TASK [postgresql : Check PostgreSQL version] ***********************************
+ok: [managed-node-3]
+
+TASK [postgresql : Display PostgreSQL version] *********************************
+ok: [managed-node-3] => {
+    "msg": "psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=15   changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=17   changed=9    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+

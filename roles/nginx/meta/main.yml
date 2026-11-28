@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  role_name: nginx
+  namespace: fuad
+  author: Fuad
+  description: "Install and configure Nginx web server with Jinja2 templates"
+  company: DevOps Training Lab
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - noble
+  galaxy_tags:
+    - nginx
+    - ubuntu
+
+dependencies: []

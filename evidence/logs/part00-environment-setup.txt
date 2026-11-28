@@ -1,0 +1,36 @@
+# Step 4.2 - Verify Ansible on the control node (docker exec -it ansible-control bash)
+root@ansible-control:/ansible/lab2# ansible --version
+ansible [core 2.21.6]
+  config file = /ansible/lab2/ansible.cfg
+  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']
+  ansible python module location = /usr/local/lib/python3.12/site-packages/ansible
+  ansible collection location = /root/.ansible/collections:/usr/share/ansible/collections
+  executable location = /usr/local/bin/ansible
+  python version = 3.12.16 (main, Nov  5 2026, 07:58:20) [GCC 14.2.0] (/usr/local/bin/python3.12)
+  jinja version = 3.1.6
+  pyyaml version = 6.0.4 (with libyaml v0.2.6)
+
+# Step 4.3 - Create the project directory
+root@ansible-control:/ansible/lab2# mkdir -p /ansible/lab2/{inventory,playbooks,roles,group_vars,host_vars,templates,files,vault}
+
+root@ansible-control:/ansible/lab2# ls -la /ansible/lab2
+total 76
+drwxr-xr-x 1 root root 4096 Nov 22 08:24 .
+drwxr-xr-x 1 root root 4096 Nov 22 08:21 ..
+-rwxr-xr-x 1 root root   32 Nov 22 08:23 .gitattributes
+-rwxr-xr-x 1 root root   97 Nov 22 08:23 .gitignore
+-rwxr-xr-x 1 root root  699 Nov 22 08:16 Jenkinsfile
+-rwxr-xr-x 1 root root  235 Nov 22 06:48 ansible.cfg
+drwxr-xr-x 2 root root 4096 Nov 22 08:09 collections
+drwxr-xr-x 2 root root 4096 Nov 22 08:17 commands
+drwxr-xr-x 2 root root 4096 Nov 22 08:14 dynamic-inventory
+drwxr-xr-x 2 root root 4096 Nov 22 06:52 files
+drwxr-xr-x 2 root root 4096 Nov 22 08:24 group_vars
+drwxr-xr-x 2 root root 4096 Nov 22 08:24 host_vars
+drwxr-xr-x 4 root root 4096 Nov 22 06:48 inventory
+drwxr-xr-x 2 root root 4096 Nov 22 06:58 playbooks
+drwxr-xr-x 5 root root 4096 Nov 22 06:56 roles
+drwxr-xr-x 2 root root 4096 Nov 22 06:52 templates
+drwxr-xr-x 2 root root 4096 Nov 22 06:52 vars
+drwxr-xr-x 2 root root 4096 Nov 22 06:59 vault
+

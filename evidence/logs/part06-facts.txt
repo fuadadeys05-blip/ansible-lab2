@@ -1,0 +1,306 @@
+# Step 10.1 - Collect facts
+root@ansible-control:/ansible/lab2# ansible managed-node-1 -m setup | head -60
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_all_ipv4_addresses": [
+            "172.19.0.3"
+        ],
+        "ansible_all_ipv6_addresses": [],
+        "ansible_apparmor": {
+            "status": "disabled"
+        },
+        "ansible_architecture": "x86_64",
+        "ansible_bios_date": "NA",
+        "ansible_bios_vendor": "NA",
+        "ansible_bios_version": "NA",
+        "ansible_board_asset_tag": "NA",
+        "ansible_board_name": "NA",
+        "ansible_board_serial": "NA",
+        "ansible_board_vendor": "NA",
+        "ansible_board_version": "NA",
+        "ansible_chassis_asset_tag": "NA",
+        "ansible_chassis_serial": "NA",
+        "ansible_chassis_vendor": "NA",
+        "ansible_chassis_version": "NA",
+        "ansible_cmdline": {
+            "WSL_ENABLE_CRASH_DUMP": "1",
+            "WSL_ROOT_INIT": "1",
+            "console": "hvc0",
+            "debug": true,
+            "hv_utils.timesync_implicit": "1",
+            "initrd": "\\initrd.img",
+            "nr_cpus": "16",
+            "panic": "-1",
+            "pty.legacy_count": "0"
+        },
+        "ansible_date_time": {
+            "date": "2026-11-22",
+            "day": "22",
+            "epoch": "1795335984",
+            "epoch_int": "1795335984",
+            "hour": "08",
+            "iso8601": "2026-11-22T08:26:24Z",
+            "iso8601_basic": "20261122T082624084848",
+            "iso8601_basic_short": "20261122T082624",
+            "iso8601_micro": "2026-11-22T08:26:24.084848Z",
+            "minute": "26",
+            "month": "11",
+            "second": "24",
+            "time": "08:26:24",
+            "tz": "UTC",
+            "tz_dst": "UTC",
+            "tz_offset": "+0000",
+            "weekday": "Sunday",
+            "weekday_number": "0",
+            "weeknumber": "46",
+            "year": "2026"
+        },
+        "ansible_default_ipv4": {
+            "address": "172.19.0.3",
+            "alias": "eth0",
+            "broadcast": "172.19.255.255",
+            "gateway": "172.19.0.1",
+
+root@ansible-control:/ansible/lab2# ansible all -m setup -a "filter=ansible_hostname"
+managed-node-3 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_hostname": "managed-node-3",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+managed-node-2 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_hostname": "managed-node-2",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_hostname": "managed-node-1",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+
+root@ansible-control:/ansible/lab2# ansible all -m setup -a "filter=ansible_distribution"
+managed-node-3 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+managed-node-2 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+managed-node-1 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_distribution": "Ubuntu",
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false
+}
+
+# Step 10.2 - Use facts in a playbook
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/02-facts.yml
+
+PLAY [Collect Server Information] **********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-3]
+ok: [managed-node-1]
+
+TASK [Display hostname] ********************************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/02-facts.yml:9:14
+
+7     - name: Display hostname
+8       ansible.builtin.debug:
+9         var: ansible_hostname
+               ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_hostname": "managed-node-1"
+}
+ok: [managed-node-2] => {
+    "ansible_hostname": "managed-node-2"
+}
+ok: [managed-node-3] => {
+    "ansible_hostname": "managed-node-3"
+}
+
+TASK [Display OS] **************************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/02-facts.yml:13:14
+
+11     - name: Display OS
+12       ansible.builtin.debug:
+13         var: ansible_distribution
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_distribution": "Ubuntu"
+}
+ok: [managed-node-2] => {
+    "ansible_distribution": "Ubuntu"
+}
+ok: [managed-node-3] => {
+    "ansible_distribution": "Ubuntu"
+}
+
+TASK [Display OS version] ******************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/02-facts.yml:17:14
+
+15     - name: Display OS version
+16       ansible.builtin.debug:
+17         var: ansible_distribution_version
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_distribution_version": "24.04"
+}
+ok: [managed-node-2] => {
+    "ansible_distribution_version": "24.04"
+}
+ok: [managed-node-3] => {
+    "ansible_distribution_version": "24.04"
+}
+
+TASK [Display IP address] ******************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/02-facts.yml:21:14
+
+19     - name: Display IP address
+20       ansible.builtin.debug:
+21         var: ansible_default_ipv4.address
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_default_ipv4.address": "172.19.0.3"
+}
+ok: [managed-node-2] => {
+    "ansible_default_ipv4.address": "172.19.0.2"
+}
+ok: [managed-node-3] => {
+    "ansible_default_ipv4.address": "172.19.0.5"
+}
+
+TASK [Display CPU architecture] ************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/02-facts.yml:25:14
+
+23     - name: Display CPU architecture
+24       ansible.builtin.debug:
+25         var: ansible_architecture
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_architecture": "x86_64"
+}
+ok: [managed-node-2] => {
+    "ansible_architecture": "x86_64"
+}
+ok: [managed-node-3] => {
+    "ansible_architecture": "x86_64"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+# Student Exercise 3 - Server report
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/exercise3-server-report.yml
+
+PLAY [Generate Server Report] **************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Create report on each server] ********************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/exercise3-server-report.yml:11:18
+
+ 9         dest: /tmp/server-report.txt
+10         mode: '0644'
+11         content: |
+                    ^ column 18
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [managed-node-1]
+changed: [managed-node-2]
+changed: [managed-node-3]
+
+TASK [Read the report] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Display the report] ******************************************************
+ok: [managed-node-1] => {
+    "msg": [
+        "===== Server Report =====",
+        "Hostname         : managed-node-1",
+        "Operating system : Ubuntu 24.04",
+        "IP address       : 172.19.0.3",
+        "CPU architecture : x86_64",
+        "Total memory     : 7834 MB",
+        "Free memory      : 4022 MB",
+        "Generated by     : Fuad"
+    ]
+}
+ok: [managed-node-2] => {
+    "msg": [
+        "===== Server Report =====",
+        "Hostname         : managed-node-2",
+        "Operating system : Ubuntu 24.04",
+        "IP address       : 172.19.0.2",
+        "CPU architecture : x86_64",
+        "Total memory     : 7834 MB",
+        "Free memory      : 4023 MB",
+        "Generated by     : Fuad"
+    ]
+}
+ok: [managed-node-3] => {
+    "msg": [
+        "===== Server Report =====",
+        "Hostname         : managed-node-3",
+        "Operating system : Ubuntu 24.04",
+        "IP address       : 172.19.0.5",
+        "CPU architecture : x86_64",
+        "Total memory     : 7834 MB",
+        "Free memory      : 4025 MB",
+        "Generated by     : Fuad"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+

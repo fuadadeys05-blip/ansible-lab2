@@ -1,0 +1,20 @@
+---
+# PART 16 - Section 23: Delegation
+- name: Delegation Example
+  hosts: webservers
+
+  tasks:
+    - name: Execute command on managed node
+      ansible.builtin.command: hostname
+      register: remote_hostname
+      changed_when: false
+
+    - name: Execute command on control host
+      ansible.builtin.command: hostname
+      delegate_to: localhost
+      register: control_hostname
+      changed_when: false
+
+    - name: Show where each task ran
+      ansible.builtin.debug:
+        msg: "Play host: {{ remote_hostname.stdout }} | Delegated task ran on: {{ control_hostname.stdout }}"

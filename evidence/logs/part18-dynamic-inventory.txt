@@ -1,0 +1,75 @@
+# Install the AWS collection
+root@ansible-control:/ansible/lab2# ansible-galaxy collection install amazon.aws
+Starting galaxy collection install process
+Nothing to do. All requested collections are already installed. If you want to reinstall them, consider using `--force`.
+
+# Install the required Python SDK
+root@ansible-control:/ansible/lab2# pip install boto3 botocore 2>&1 | tail -2
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: pip install --upgrade pip
+
+root@ansible-control:/ansible/lab2# cat dynamic-inventory/aws_ec2.yml
+# PART 18 - AWS EC2 dynamic inventory
+# Requires: ansible-galaxy collection install amazon.aws
+#           pip install boto3 botocore
+#           valid AWS credentials (environment variables or ~/.aws/credentials)
+plugin: amazon.aws.aws_ec2
+
+regions:
+  - ap-south-1
+
+filters:
+  instance-state-name: running
+
+hostnames:
+  - private-ip-address
+
+keyed_groups:
+  - key: tags.Environment
+    prefix: env
+
+# Verify - this lab has no AWS account, so the plugin cannot authenticate (expected)
+root@ansible-control:/ansible/lab2# ansible-inventory -i dynamic-inventory/aws_ec2.yml --graph
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: The 'tags' host variable is deprecated. Use 'ec2_tags' instead. This feature will be removed from collection 'amazon.aws' in a release after 2026-12-01.
+[WARNING]: Failed to parse inventory with 'script' plugin: Failed to execute inventory script command '/ansible/lab2/dynamic-inventory/aws_ec2.yml --list': [Errno 8] Exec format error: '/ansible/lab2/dynamic-inventory/aws_ec2.yml'
+
+Failed to parse inventory with 'script' plugin.
+
+<<< caused by >>>
+
+Failed to execute inventory script command '/ansible/lab2/dynamic-inventory/aws_ec2.yml --list': [Errno 8] Exec format error: '/ansible/lab2/dynamic-inventory/aws_ec2.yml'
+Origin: <inventory plugin 'script' with source '/ansible/lab2/dynamic-inventory/aws_ec2.yml'>
+
+[WARNING]: Failed to parse inventory with 'auto' plugin: Failed to describe instances: Unable to locate credentials
+
+Failed to parse inventory with 'auto' plugin.
+
+<<< caused by >>>
+
+Failed to describe instances: Unable to locate credentials
+Origin: <inventory plugin 'auto' with source '/ansible/lab2/dynamic-inventory/aws_ec2.yml'>
+
+[WARNING]: Failed to parse inventory with 'yaml' plugin: Plugin configuration YAML file, not YAML inventory
+
+Failed to parse inventory with 'yaml' plugin.
+
+<<< caused by >>>
+
+Plugin configuration YAML file, not YAML inventory
+Origin: <inventory plugin 'yaml' with source '/ansible/lab2/dynamic-inventory/aws_ec2.yml'>
+
+[WARNING]: Failed to parse inventory with 'ini' plugin: Failed to parse inventory: Invalid host pattern 'plugin:' supplied, ending in ':' is not allowed, this character is reserved to provide a port.
+
+Failed to parse inventory with 'ini' plugin.
+
+<<< caused by >>>
+
+Failed to parse inventory: Invalid host pattern 'plugin:' supplied, ending in ':' is not allowed, this character is reserved to provide a port.
+Origin: /ansible/lab2/dynamic-inventory/aws_ec2.yml
+
+[WARNING]: Unable to parse /ansible/lab2/dynamic-inventory/aws_ec2.yml as an inventory source
+[WARNING]: No inventory was parsed, only implicit localhost is available
+@all:
+  |--@ungrouped:
+

@@ -1,0 +1,5 @@
+# PART 5 - Variables (play vars, group_vars, vars_files, host_vars, registered variables, facts)
+cat inventory/group_vars/webservers.yml
+ansible-playbook playbooks/variables.yml
+# Step 9.3 - Pass variables through the command line (extra vars)
+ansible-playbook playbooks/01-connectivity.yml -e "environment_name=production"

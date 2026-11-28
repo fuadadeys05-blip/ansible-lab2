@@ -1,0 +1,8 @@
+---
+# Default variables for the nginx role
+nginx_package_name: nginx
+nginx_document_root: /var/www/html
+nginx_service_name: nginx
+nginx_port: 80
+nginx_server_name: "_"
+nginx_app_name: DevOps Training Portal

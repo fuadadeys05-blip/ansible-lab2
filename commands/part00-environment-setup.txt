@@ -1,0 +1,5 @@
+# Step 4.2 - Verify Ansible on the control node (docker exec -it ansible-control bash)
+ansible --version
+# Step 4.3 - Create the project directory
+mkdir -p /ansible/lab2/{inventory,playbooks,roles,group_vars,host_vars,templates,files,vault}
+ls -la /ansible/lab2

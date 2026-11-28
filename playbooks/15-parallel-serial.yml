@@ -1,0 +1,22 @@
+---
+# PART 16 - Section 24: Parallel execution and rolling deployment
+
+- name: Parallel Execution
+  hosts: webservers
+  become: true
+  strategy: linear
+
+  tasks:
+    - name: Display hostname
+      ansible.builtin.command: hostname
+      changed_when: false
+
+- name: Rolling Deployment
+  hosts: webservers
+  become: true
+  serial: 1
+
+  tasks:
+    - name: Deploy application
+      ansible.builtin.debug:
+        msg: "Deploying application on {{ inventory_hostname }}"

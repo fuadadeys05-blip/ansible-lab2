@@ -1,0 +1,181 @@
+# Step 5.1 - Inventory file
+root@ansible-control:/ansible/lab2# cat inventory/hosts.ini
+[webservers]
+managed-node-1
+managed-node-2
+
+[dbservers]
+managed-node-3
+
+[production:children]
+webservers
+dbservers
+
+[all:vars]
+ansible_user=root
+ansible_password=Ansible@123
+ansible_connection=ssh
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+
+# Step 5.3 - Verify inventory
+root@ansible-control:/ansible/lab2# ansible-inventory -i inventory/hosts.ini --list
+{
+    "_meta": {
+        "hostvars": {
+            "managed-node-1": {
+                "ansible_connection": "ssh",
+                "ansible_password": "Ansible@123",
+                "ansible_ssh_common_args": "-o StrictHostKeyChecking=no",
+                "ansible_user": "root",
+                "company_name": "DevOps Training Company",
+                "environment_name": "development",
+                "nginx_package": "nginx",
+                "page_color": "#1e6fd9",
+                "server_role": "Web Server 1",
+                "student_name": "Fuad",
+                "web_directory": "/var/www/html",
+                "web_port": 80
+            },
+            "managed-node-2": {
+                "ansible_connection": "ssh",
+                "ansible_password": "Ansible@123",
+                "ansible_ssh_common_args": "-o StrictHostKeyChecking=no",
+                "ansible_user": "root",
+                "company_name": "DevOps Training Company",
+                "environment_name": "development",
+                "nginx_package": "nginx",
+                "page_color": "#16a34a",
+                "server_role": "Web Server 2",
+                "student_name": "Fuad",
+                "web_directory": "/var/www/html",
+                "web_port": 80
+            },
+            "managed-node-3": {
+                "ansible_connection": "ssh",
+                "ansible_password": "Ansible@123",
+                "ansible_ssh_common_args": "-o StrictHostKeyChecking=no",
+                "ansible_user": "root",
+                "company_name": "DevOps Training Company",
+                "environment_name": "production",
+                "postgresql_db_name": "appdb",
+                "server_role": "Database Server",
+                "student_name": "Fuad"
+            }
+        },
+        "profile": "inventory_legacy"
+    },
+    "all": {
+        "children": [
+            "ungrouped",
+            "production"
+        ]
+    },
+    "dbservers": {
+        "hosts": [
+            "managed-node-3"
+        ]
+    },
+    "production": {
+        "children": [
+            "webservers",
+            "dbservers"
+        ]
+    },
+    "webservers": {
+        "hosts": [
+            "managed-node-1",
+            "managed-node-2"
+        ]
+    }
+}
+
+root@ansible-control:/ansible/lab2# ansible-inventory -i inventory/hosts.ini --graph
+@all:
+  |--@ungrouped:
+  |--@production:
+  |  |--@webservers:
+  |  |  |--managed-node-1
+  |  |  |--managed-node-2
+  |  |--@dbservers:
+  |  |  |--managed-node-3
+
+# Student Exercise 1 - Development, Testing and Production groups with two servers each
+root@ansible-control:/ansible/lab2# cat inventory/exercise1-hosts.ini
+# Student Exercise 1 - Development, Testing and Production groups (two servers each)
+# The server names point to the lab containers through ansible_host.
+
+[development]
+dev-server-1 ansible_host=managed-node-1
+dev-server-2 ansible_host=managed-node-2
+
+[testing]
+test-server-1 ansible_host=managed-node-2
+test-server-2 ansible_host=managed-node-3
+
+[production]
+prod-server-1 ansible_host=managed-node-1
+prod-server-2 ansible_host=managed-node-3
+
+[all:vars]
+ansible_user=root
+ansible_password=Ansible@123
+ansible_connection=ssh
+ansible_ssh_common_args='-o StrictHostKeyChecking=no'
+
+root@ansible-control:/ansible/lab2# ansible-inventory -i inventory/exercise1-hosts.ini --graph
+@all:
+  |--@ungrouped:
+  |--@development:
+  |  |--dev-server-1
+  |  |--dev-server-2
+  |--@testing:
+  |  |--test-server-1
+  |  |--test-server-2
+  |--@production:
+  |  |--prod-server-1
+  |  |--prod-server-2
+
+root@ansible-control:/ansible/lab2# ansible all -i inventory/exercise1-hosts.ini -m ping
+test-server-2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+prod-server-2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+test-server-1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+dev-server-1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+dev-server-2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+prod-server-1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/bin/python3.12"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+

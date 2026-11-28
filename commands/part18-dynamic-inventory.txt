@@ -1,0 +1,7 @@
+# Install the AWS collection
+ansible-galaxy collection install amazon.aws
+# Install the required Python SDK
+pip install boto3 botocore 2>&1 | tail -2
+cat dynamic-inventory/aws_ec2.yml
+# Verify - this lab has no AWS account, so the plugin cannot authenticate (expected)
+ansible-inventory -i dynamic-inventory/aws_ec2.yml --graph

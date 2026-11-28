@@ -1,0 +1,216 @@
+# PART 7 - Conditionals and Loops
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/06-conditions-loops.yml
+
+PLAY [Conditional Execution] ***************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Check operating system] **************************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/06-conditions-loops.yml:12:13
+
+10       ansible.builtin.debug:
+11         msg: "This server is running Ubuntu"
+12       when: ansible_distribution == "Ubuntu"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "msg": "This server is running Ubuntu"
+}
+ok: [managed-node-2] => {
+    "msg": "This server is running Ubuntu"
+}
+ok: [managed-node-3] => {
+    "msg": "This server is running Ubuntu"
+}
+
+TASK [Debian family check] *****************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/06-conditions-loops.yml:17:13
+
+15       ansible.builtin.debug:
+16         msg: "This server belongs to the Debian family"
+17       when: ansible_os_family == "Debian"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "msg": "This server belongs to the Debian family"
+}
+ok: [managed-node-2] => {
+    "msg": "This server belongs to the Debian family"
+}
+ok: [managed-node-3] => {
+    "msg": "This server belongs to the Debian family"
+}
+
+TASK [Memory check] ************************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/06-conditions-loops.yml:22:13
+
+20       ansible.builtin.debug:
+21         msg: "This server has more than 500 MB of memory"
+22       when: ansible_memory_mb.real.total > 500
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "msg": "This server has more than 500 MB of memory"
+}
+ok: [managed-node-2] => {
+    "msg": "This server has more than 500 MB of memory"
+}
+ok: [managed-node-3] => {
+    "msg": "This server has more than 500 MB of memory"
+}
+
+TASK [Execute production task] *************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/06-conditions-loops.yml:30:11
+
+28       when:
+29         - environment_name == "production"
+30         - ansible_distribution == "Ubuntu"
+             ^ column 11
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+skipping: [managed-node-1]
+skipping: [managed-node-2]
+ok: [managed-node-3] => {
+    "msg": "Production server detected"
+}
+
+PLAY [Install Multiple Packages] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Install required packages] ***********************************************
+ok: [managed-node-2] => (item=nginx)
+ok: [managed-node-1] => (item=nginx)
+changed: [managed-node-2] => (item=curl)
+changed: [managed-node-1] => (item=curl)
+changed: [managed-node-2] => (item=git)
+changed: [managed-node-1] => (item=git)
+changed: [managed-node-2] => (item=vim)
+changed: [managed-node-1] => (item=vim)
+changed: [managed-node-2] => (item=wget)
+changed: [managed-node-1] => (item=wget)
+
+TASK [Create multiple users] ***************************************************
+changed: [managed-node-1] => (item=devops)
+changed: [managed-node-2] => (item=devops)
+changed: [managed-node-2] => (item=developer)
+changed: [managed-node-1] => (item=developer)
+changed: [managed-node-1] => (item=tester)
+changed: [managed-node-2] => (item=tester)
+
+TASK [Create application directories] ******************************************
+changed: [managed-node-1] => (item=/opt/application)
+changed: [managed-node-2] => (item=/opt/application)
+changed: [managed-node-1] => (item=/opt/application/logs)
+changed: [managed-node-2] => (item=/opt/application/logs)
+changed: [managed-node-1] => (item=/opt/application/config)
+changed: [managed-node-2] => (item=/opt/application/config)
+changed: [managed-node-1] => (item=/opt/application/backup)
+changed: [managed-node-2] => (item=/opt/application/backup)
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=8    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+managed-node-2             : ok=8    changed=3    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+managed-node-3             : ok=5    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+# Student Exercise 4
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/exercise4-conditions-loops.yml
+
+PLAY [Student Exercise 4 - Loops and Conditions] *******************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Install Nginx, Git, Curl and Vim] ****************************************
+ok: [managed-node-1] => (item=nginx)
+ok: [managed-node-2] => (item=nginx)
+ok: [managed-node-1] => (item=git)
+ok: [managed-node-2] => (item=git)
+ok: [managed-node-1] => (item=curl)
+ok: [managed-node-2] => (item=curl)
+ok: [managed-node-1] => (item=vim)
+ok: [managed-node-2] => (item=vim)
+
+TASK [Create five Linux users] *************************************************
+changed: [managed-node-1] => (item=fuad)
+changed: [managed-node-2] => (item=fuad)
+changed: [managed-node-1] => (item=devops)
+changed: [managed-node-2] => (item=devops)
+changed: [managed-node-2] => (item=developer)
+changed: [managed-node-1] => (item=developer)
+changed: [managed-node-1] => (item=tester)
+changed: [managed-node-2] => (item=tester)
+changed: [managed-node-2] => (item=operator1)
+changed: [managed-node-1] => (item=operator1)
+
+TASK [Create five directories] *************************************************
+changed: [managed-node-1] => (item=/opt/exercise4/app)
+changed: [managed-node-2] => (item=/opt/exercise4/app)
+changed: [managed-node-1] => (item=/opt/exercise4/logs)
+changed: [managed-node-2] => (item=/opt/exercise4/logs)
+changed: [managed-node-1] => (item=/opt/exercise4/config)
+changed: [managed-node-2] => (item=/opt/exercise4/config)
+changed: [managed-node-2] => (item=/opt/exercise4/backup)
+changed: [managed-node-1] => (item=/opt/exercise4/backup)
+changed: [managed-node-2] => (item=/opt/exercise4/scripts)
+changed: [managed-node-1] => (item=/opt/exercise4/scripts)
+
+TASK [Execute a task only on Ubuntu servers] ***********************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /ansible/lab2/playbooks/exercise4-conditions-loops.yml:48:13
+
+46         dest: /opt/exercise4/ubuntu-only.txt
+47         mode: '0644'
+48       when: ansible_distribution == "Ubuntu"
+               ^ column 13
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [managed-node-2]
+changed: [managed-node-1]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=5    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=5    changed=3    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible webservers -m shell -a "id fuad; ls /opt/exercise4; cat /opt/exercise4/ubuntu-only.txt"
+managed-node-1 | CHANGED | rc=0 >>
+uid=1004(fuad) gid=1004(fuad) groups=1004(fuad)
+app
+backup
+config
+logs
+scripts
+ubuntu-only.txt
+This file was created only because the server runs Ubuntu
+managed-node-2 | CHANGED | rc=0 >>
+uid=1004(fuad) gid=1004(fuad) groups=1004(fuad)
+app
+backup
+config
+logs
+scripts
+ubuntu-only.txt
+This file was created only because the server runs Ubuntu
+

@@ -1,0 +1,93 @@
+# Section 16 - User management
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/03-users.yml
+
+PLAY [User Management] *********************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-3]
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Create DevOps user] ******************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+changed: [managed-node-3]
+
+TASK [Create developers group] *************************************************
+changed: [managed-node-3]
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+TASK [Add user to developers group] ********************************************
+changed: [managed-node-1]
+changed: [managed-node-2]
+changed: [managed-node-3]
+
+TASK [Create a user that will be removed (for the demo)] ***********************
+changed: [managed-node-2]
+changed: [managed-node-1]
+changed: [managed-node-3]
+
+TASK [Remove old user] *********************************************************
+changed: [managed-node-1]
+changed: [managed-node-3]
+changed: [managed-node-2]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=6    changed=4    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=6    changed=5    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible all -m command -a "id devops"
+managed-node-2 | CHANGED | rc=0 >>
+uid=1001(devops) gid=1001(devops) groups=1001(devops),1006(developers)
+managed-node-3 | CHANGED | rc=0 >>
+uid=1001(devops) gid=1001(devops) groups=1001(devops),1002(developers)
+managed-node-1 | CHANGED | rc=0 >>
+uid=1001(devops) gid=1001(devops) groups=1001(devops),1006(developers)
+
+root@ansible-control:/ansible/lab2# ansible all -m shell -a "id olduser || echo 'olduser removed'"
+managed-node-3 | CHANGED | rc=0 >>
+olduser removedid: ‘olduser’: no such user
+managed-node-2 | CHANGED | rc=0 >>
+olduser removedid: ‘olduser’: no such user
+managed-node-1 | CHANGED | rc=0 >>
+olduser removedid: ‘olduser’: no such user
+
+# Section 17 - Package management
+root@ansible-control:/ansible/lab2# ansible-playbook playbooks/04-packages.yml
+
+PLAY [Package Management] ******************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Install packages] ********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Remove Apache] ***********************************************************
+ok: [managed-node-1]
+ok: [managed-node-2]
+
+TASK [Update installed packages] ***********************************************
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=4    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+
+root@ansible-control:/ansible/lab2# ansible webservers -m shell -a "dpkg -l nginx git curl | grep ^ii"
+managed-node-1 | CHANGED | rc=0 >>
+ii  curl           8.5.0-2ubuntu10.16  amd64        command line tool for transferring data with URL syntax
+ii  git            1:2.43.0-1ubuntu7.4 amd64        fast, scalable, distributed revision control system
+ii  nginx          1.24.0-2ubuntu7.21  amd64        small, powerful, scalable web/proxy server
+managed-node-2 | CHANGED | rc=0 >>
+ii  curl           8.5.0-2ubuntu10.16  amd64        command line tool for transferring data with URL syntax
+ii  git            1:2.43.0-1ubuntu7.4 amd64        fast, scalable, distributed revision control system
+ii  nginx          1.24.0-2ubuntu7.21  amd64        small, powerful, scalable web/proxy server
+

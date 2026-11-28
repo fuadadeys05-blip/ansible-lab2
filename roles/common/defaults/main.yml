@@ -1,0 +1,18 @@
+---
+# Default variables for the common role
+common_packages:
+  - curl
+  - vim
+  - git
+  - wget
+
+common_user: devops
+common_group: developers
+
+# Application directories and their permissions
+common_directories:
+  - { path: /opt/devops, mode: '0755' }
+  - { path: /opt/application, mode: '0755' }
+  - { path: /opt/application/config, mode: '0750' }
+  - { path: /opt/application/logs, mode: '0775' }
+  - { path: /opt/application/backup, mode: '0700' }
