@@ -1,0 +1,67 @@
+# Semaphore project: Ansible-Production-Automation
+# Template: Webserver-Deployment | Task #12 | Status: success | Started: 2026-11-28T03:31:23.166307116Z | Ended: 2026-11-28T03:32:14.420497851Z
+# Repository: https://github.com/fuadadeys05-blip/ansible-lab2.git (branch main, commit 8d485fc)
+
+Task Webserver-Deployment added to queue
+Started task #12 of template 'Webserver-Deployment'
+
+Preparing: 12
+Cloning Repository https://github.com/fuadadeys05-blip/ansible-lab2.git
+Cloning into 'repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398'...
+Get current commit hash
+Get current commit message
+cloning inventory repository
+Cloning Repository https://github.com/fuadadeys05-blip/ansible-lab2.git
+Cloning into 'repository_1_template_5_inventory_1'...
+No /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/playbooks/collections/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/playbooks/requirements.yml file found. Skip galaxy install process.
+
+Starting galaxy collection install process
+Process install dependency map
+Starting collection install process
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.2.2.tar.gz to /tmp/semaphore/project_1/repository_1_template_5_home/.ansible/tmp/ansible-local-8469_jdo87z/tmpigk_82b8/ansible-posix-2.2.2-oykk1lc4
+Installing 'ansible.posix:2.2.2' to '/tmp/semaphore/project_1/repository_1_template_5_home/.ansible/collections/ansible_collections/ansible/posix'
+ansible.posix:2.2.2 was installed successfully
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/community-postgresql-5.1.3.tar.gz to /tmp/semaphore/project_1/repository_1_template_5_home/.ansible/tmp/ansible-local-8469_jdo87z/tmpigk_82b8/community-postgresql-5.1.3-7a60vwwt
+Installing 'community.postgresql:5.1.3' to '/tmp/semaphore/project_1/repository_1_template_5_home/.ansible/collections/ansible_collections/community/postgresql'
+community.postgresql:5.1.3 was installed successfully
+No /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/playbooks/roles/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/playbooks/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/roles/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/requirements.yml file found. Skip galaxy install process.
+
+
+PLAY [Deploy Dynamic HTML Page] ************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Install Nginx] ***********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+
+TASK [Deploy HTML template] ****************************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /tmp/semaphore/project_1/repository_1_template_5_main_b28b7af69320201d1cf206ebf2837398/templates/index.html.j2
+changed: [managed-node-1]
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+changed: [managed-node-2]
+
+TASK [Start Nginx] *************************************************************
+changed: [managed-node-1]
+changed: [managed-node-2]
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

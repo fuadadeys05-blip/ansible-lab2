@@ -118,7 +118,7 @@ The Vault password is **not** stored in this repository (`.vault_pass.txt` is in
 | 18 | Dynamic inventory (AWS EC2) | `dynamic-inventory/aws_ec2.yml` | `part18-dynamic-inventory` |
 | 19 | Ansible Lint (passes the `production` profile) | whole project | `part19-ansible-lint` |
 | 20 | CI/CD with Jenkins | `Jenkinsfile` | `part20-cicd-jenkins` |
-| 21 | Semaphore GUI | project, key store, repository, inventory, 6 task templates | `evidence/screenshots/semaphore/` |
+| 21 | Semaphore GUI (connected to this GitHub repository) | project, key store, repository, inventory, 6 task templates | `part21-semaphore-*`, `evidence/screenshots/semaphore/` |
 | 22 | **Capstone project** | `playbooks/site.yml` + 3 roles + vault | `part22-capstone`, `evidence/screenshots/website/` |
 
 ### Notes about the lab environment
@@ -151,5 +151,5 @@ The Vault password is **not** stored in this repository (`.vault_pass.txt` is in
 | 5 | PostgreSQL, database `appdb`, database user, credentials in Vault | `roles/postgresql`, `vault/secrets.yml` |
 | 6 | Variables, loops, conditionals, handlers, tags, error handling | all three roles |
 | 7 | Roles `common`, `nginx`, `postgresql` | `roles/` |
-| 8 | GitHub + Semaphore + task templates + GUI execution | Semaphore project `Ansible-Production-Automation` |
+| 8 | GitHub + Semaphore + task templates + GUI execution | Semaphore project `Ansible-Production-Automation`, repository `https://github.com/fuadadeys05-blip/ansible-lab2.git` (branch `main`), tasks #8-#13 cloned from GitHub (`evidence/screenshots/semaphore/04-repository.png`, `evidence/logs/part21-semaphore-task*.txt`) |
 | 9 | Validation commands | `evidence/logs/part22-capstone.txt` |

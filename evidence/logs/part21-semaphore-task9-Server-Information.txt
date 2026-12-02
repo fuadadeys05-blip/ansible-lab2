@@ -1,0 +1,157 @@
+# Semaphore project: Ansible-Production-Automation
+# Template: Server-Information | Task #9 | Status: success | Started: 2026-11-28T03:28:30.27987724Z | Ended: 2026-11-28T03:29:08.752252929Z
+# Repository: https://github.com/fuadadeys05-blip/ansible-lab2.git (branch main, commit 8d485fc)
+
+Task Server-Information added to queue
+Started task #9 of template 'Server-Information'
+
+Preparing: 9
+Cloning Repository https://github.com/fuadadeys05-blip/ansible-lab2.git
+Cloning into 'repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398'...
+Get current commit hash
+Get current commit message
+cloning inventory repository
+Cloning Repository https://github.com/fuadadeys05-blip/ansible-lab2.git
+Cloning into 'repository_1_template_2_inventory_1'...
+No /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/collections/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/requirements.yml file found. Skip galaxy install process.
+
+Starting galaxy collection install process
+Process install dependency map
+Starting collection install process
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/ansible-posix-2.2.2.tar.gz to /tmp/semaphore/project_1/repository_1_template_2_home/.ansible/tmp/ansible-local-329naddl9dt/tmpvnyr8djr/ansible-posix-2.2.2-wxex4g8h
+Installing 'ansible.posix:2.2.2' to '/tmp/semaphore/project_1/repository_1_template_2_home/.ansible/collections/ansible_collections/ansible/posix'
+ansible.posix:2.2.2 was installed successfully
+Downloading https://galaxy.ansible.com/api/v3/plugin/ansible/content/published/collections/artifacts/community-postgresql-5.1.3.tar.gz to /tmp/semaphore/project_1/repository_1_template_2_home/.ansible/tmp/ansible-local-329naddl9dt/tmpvnyr8djr/community-postgresql-5.1.3-gvg5ctrn
+Installing 'community.postgresql:5.1.3' to '/tmp/semaphore/project_1/repository_1_template_2_home/.ansible/collections/ansible_collections/community/postgresql'
+community.postgresql:5.1.3 was installed successfully
+No /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/roles/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/roles/requirements.yml file found. Skip galaxy install process.
+
+No /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/requirements.yml file found. Skip galaxy install process.
+
+
+PLAY [Collect Server Information] **********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [managed-node-2]
+ok: [managed-node-1]
+ok: [managed-node-3]
+
+TASK [Display hostname] ********************************************************
+[WARNING]: Deprecation warnings can be disabled by setting `deprecation_warnings=False` in ansible.cfg.
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/02-facts.yml:9:14
+
+7     - name: Display hostname
+8       ansible.builtin.debug:
+9         var: ansible_hostname
+               ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_hostname": "managed-node-1"
+}
+ok: [managed-node-2] => {
+    "ansible_hostname": "managed-node-2"
+}
+ok: [managed-node-3] => {
+    "ansible_hostname": "managed-node-3"
+}
+
+TASK [Display OS] **************************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/02-facts.yml:13:14
+
+11     - name: Display OS
+12       ansible.builtin.debug:
+13         var: ansible_distribution
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_distribution": "Ubuntu"
+}
+ok: [managed-node-2] => {
+    "ansible_distribution": "Ubuntu"
+}
+ok: [managed-node-3] => {
+    "ansible_distribution": "Ubuntu"
+}
+
+TASK [Display OS version] ******************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/02-facts.yml:17:14
+
+15     - name: Display OS version
+16       ansible.builtin.debug:
+17         var: ansible_distribution_version
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_distribution_version": "24.04"
+}
+ok: [managed-node-2] => {
+    "ansible_distribution_version": "24.04"
+}
+ok: [managed-node-3] => {
+    "ansible_distribution_version": "24.04"
+}
+
+TASK [Display IP address] ******************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/02-facts.yml:21:14
+
+19     - name: Display IP address
+20       ansible.builtin.debug:
+21         var: ansible_default_ipv4.address
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_default_ipv4.address": "172.19.0.5"
+}
+ok: [managed-node-2] => {
+    "ansible_default_ipv4.address": "172.19.0.2"
+}
+ok: [managed-node-3] => {
+    "ansible_default_ipv4.address": "172.19.0.4"
+}
+
+TASK [Display CPU architecture] ************************************************
+[DEPRECATION WARNING]: INJECT_FACTS_AS_VARS default to `True` is deprecated, top-level facts will not be auto injected after the change. This feature will be removed from ansible-core version 2.24.
+Origin: /tmp/semaphore/project_1/repository_1_template_2_main_b28b7af69320201d1cf206ebf2837398/playbooks/02-facts.yml:25:14
+
+23     - name: Display CPU architecture
+24       ansible.builtin.debug:
+25         var: ansible_architecture
+                ^ column 14
+
+Use `ansible_facts["fact_name"]` (no `ansible_` prefix) instead.
+
+ok: [managed-node-1] => {
+    "ansible_architecture": "x86_64"
+}
+ok: [managed-node-2] => {
+    "ansible_architecture": "x86_64"
+}
+ok: [managed-node-3] => {
+    "ansible_architecture": "x86_64"
+}
+
+PLAY RECAP *********************************************************************
+managed-node-1             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-2             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+managed-node-3             : ok=6    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
